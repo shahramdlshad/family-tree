@@ -132,19 +132,19 @@
       border: 1px solid var(--node-border);
       border-radius: 6px;
       padding: 0.35rem 0.65rem;
-      width: 165px;
+      width: 160px;
       outline: none;
       transition: border-color 0.15s, width 0.2s;
     }
     #search-input:focus {
       border-color: var(--accent);
-      width: 205px;
+      width: 200px;
     }
     #search-results {
       position: absolute;
       top: calc(100% + 4px);
       left: 0;
-      width: 240px;
+      width: 250px;
       max-height: 260px;
       overflow-y: auto;
       background: var(--panel-bg);
@@ -266,11 +266,11 @@
 
     .person-node {
       position: absolute;
-      width: 110px;
+      width: 112px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.4rem;
+      gap: 0.35rem;
       cursor: pointer;
       z-index: 2;
       user-select: none;
@@ -345,20 +345,71 @@
       pointer-events: none;
     }
 
+    .node-role-badge {
+      position: absolute;
+      top: -2px;
+      right: -4px;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 11px;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--bg);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.22);
+      z-index: 3;
+      pointer-events: none;
+      color: #fff;
+    }
+    .node-role-badge.male { background: #2b6cb0; }
+    .node-role-badge.female { background: #b83280; }
+
+    /* Expand / Collapse Children Pill directly beneath any parent */
+    .node-children-toggle {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg2);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      white-space: nowrap;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+      z-index: 4;
+      cursor: pointer;
+    }
+    .node-children-toggle:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+    .node-children-toggle.collapsed {
+      background: var(--accent);
+      color: #fff;
+    }
+
     .node-name {
       font-size: 0.75rem;
       font-weight: 500;
       color: var(--fg);
       text-align: center;
       line-height: 1.3;
-      max-width: 100px;
+      max-width: 105px;
       text-wrap: balance;
+      margin-top: 2px;
     }
 
-    .node-years {
-      font-size: 0.6875rem;
+    .node-sub {
+      font-size: 0.675rem;
       color: var(--fg3);
       font-variant-numeric: tabular-nums;
+      text-align: center;
     }
 
     .partner-heart {
@@ -377,7 +428,7 @@
       position: fixed;
       top: 0; right: 0;
       height: 100%;
-      width: min(360px, 100vw);
+      width: min(380px, 100vw);
       background: var(--panel-bg);
       border-left: 1px solid var(--node-border);
       transform: translateX(100%);
@@ -408,7 +459,7 @@
       color: var(--fg);
     }
 
-    .panel-body { padding: 1.25rem; display: flex; flex-direction: column; gap: 1.25rem; }
+    .panel-body { padding: 1.25rem; display: flex; flex-direction: column; gap: 1.2rem; }
 
     .readonly-banner {
       font-size: 0.78rem;
@@ -466,6 +517,39 @@
       text-align: center;
     }
     #photo-input { display: none; }
+
+    /* Role Selector Pills (Husband, Wife, Boy, Girl) */
+    .role-selector {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.35rem;
+    }
+    .role-pill {
+      padding: 0.45rem 0.25rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--node-border);
+      background: var(--bg);
+      color: var(--fg2);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .role-pill:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--fg);
+    }
+    .role-pill.active-male {
+      background: color-mix(in srgb, #2b6cb0 18%, var(--bg));
+      border-color: #2b6cb0;
+      color: #3182ce;
+    }
+    .role-pill.active-female {
+      background: color-mix(in srgb, #b83280 18%, var(--bg));
+      border-color: #b83280;
+      color: #d53f8c;
+    }
 
     .field { display: flex; flex-direction: column; gap: 0.35rem; }
     .field label { font-size: 0.75rem; font-weight: 600; color: var(--fg2); letter-spacing: 0.04em; text-transform: uppercase; }
@@ -535,9 +619,85 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.5rem;
+      gap: 0.4rem;
+      flex-wrap: wrap;
     }
     .rel-section h3 { font-size: 0.8125rem; font-weight: 600; color: var(--fg2); letter-spacing: 0.03em; }
+
+    /* Organized Children List inside Husband / Wife Panel */
+    .children-organizer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .child-org-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      padding: 0.45rem 0.6rem;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--node-border);
+    }
+    .child-org-info {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+    .child-org-info:hover .child-org-name {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+    .child-org-num {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.12rem 0.45rem;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--accent) 16%, var(--bg));
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .child-org-name {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--fg);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .child-org-role {
+      font-size: 0.68rem;
+      color: var(--fg3);
+      flex-shrink: 0;
+    }
+    .child-org-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      flex-shrink: 0;
+    }
+    .btn-mini {
+      padding: 0.2rem 0.42rem;
+      font-size: 0.72rem;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--fg2);
+      border: 1px solid var(--node-border);
+      line-height: 1.1;
+    }
+    .btn-mini:hover:not(:disabled) {
+      background: var(--node-bg);
+      color: var(--fg);
+      border-color: var(--accent);
+    }
+    .btn-mini.danger:hover:not(:disabled) {
+      color: #c0392b;
+      border-color: #c0392b;
+    }
 
     .rel-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; min-height: 1.5rem; }
     .rel-tag {
@@ -602,7 +762,7 @@
     .modal-box {
       background: var(--panel-bg);
       border-radius: 12px;
-      width: min(400px, 100%);
+      width: min(410px, 100%);
       max-height: 90vh;
       overflow-y: auto;
       box-shadow: var(--shadow-hover);
@@ -704,6 +864,7 @@
     </div>
     <div class="header-actions">
       <button class="btn-cloud" id="btn-save-cloud" title="Save all changes to Firebase cloud" hidden>&#9729; Save All</button>
+      <button class="btn-ghost" id="btn-expand-all" title="Show all hidden children branches">&#9662; Show All Children</button>
       <button class="btn-ghost" id="btn-snap-grid" title="Toggle Snap-to-Grid alignment" hidden>&#8862; Snap Grid: ON</button>
       <button class="btn-ghost" id="btn-move-branch" title="Move entire branch of descendants when dragging a parent" hidden>&#9095; Move Branch: OFF</button>
       <button class="btn-ghost" id="btn-auto-arrange" title="Automatically center every child directly under their parents" hidden>&#9783; Auto-Arrange</button>
@@ -728,7 +889,7 @@
     </div>
   </div>
 
-  <div id="drag-hint-pill" hidden>Tip: Drag background to pan • Drag any person horizontally or vertically (dotted boxes follow)</div>
+  <div id="drag-hint-pill" hidden>Tip: Click any Husband/Wife to open &amp; organize their children • Click "▾ Children" badge on tree to fold/unfold</div>
 
   <div id="zoom-controls">
     <button class="btn-icon" id="btn-zoom-out" title="Zoom out">&#8722;</button>
@@ -757,6 +918,17 @@
       <input type="file" id="photo-input" accept="image/*">
       <span id="photo-hint" style="font-size:0.75rem;color:var(--fg3)">Click to upload photo</span>
       <button type="button" class="btn-ghost editor-only" id="btn-remove-photo" style="padding:0.25rem 0.65rem;font-size:0.75rem;" hidden>Remove Photo</button>
+    </div>
+
+    <!-- Role Selector: Husband, Wife, Boy, Girl -->
+    <div class="field">
+      <label>Family Role</label>
+      <div class="role-selector" id="edit-role-group">
+        <button type="button" class="role-pill" data-role="husband">&#9794; Husband</button>
+        <button type="button" class="role-pill" data-role="wife">&#9792; Wife</button>
+        <button type="button" class="role-pill" data-role="boy">&#9794; Boy</button>
+        <button type="button" class="role-pill" data-role="girl">&#9792; Girl</button>
+      </div>
     </div>
 
     <!-- Node Color Picker -->
@@ -840,13 +1012,16 @@
       </div>
     </div>
 
-    <!-- Children -->
-    <div class="rel-section">
+    <!-- Organized Children Section (opens automatically when clicking Husband or Wife) -->
+    <div class="rel-section" id="children-section">
       <div class="rel-section-header">
-        <h3>Children</h3>
-        <button type="button" class="btn-primary editor-only" id="btn-quick-new-child" style="padding:0.25rem 0.6rem;font-size:0.75rem;">+ New Child</button>
+        <h3 id="children-section-title">Children</h3>
+        <div style="display:flex;gap:0.35rem;align-items:center;">
+          <button type="button" class="btn-ghost" id="btn-toggle-branch-vis" style="padding:0.25rem 0.5rem;font-size:0.72rem;" hidden>Hide on Tree</button>
+          <button type="button" class="btn-primary editor-only" id="btn-quick-new-child" style="padding:0.25rem 0.55rem;font-size:0.75rem;">+ New Child</button>
+        </div>
       </div>
-      <div class="rel-tags" id="children-tags"></div>
+      <div class="children-organizer-list" id="children-organizer-list"></div>
       <div class="rel-add-row editor-only">
         <select id="child-select"><option value="">&#8212; link existing person &#8212;</option></select>
         <button class="btn-ghost" id="btn-add-child">Link</button>
@@ -878,6 +1053,18 @@
     </div>
     <div class="modal-body">
       <div class="parent-link-hint" id="modal-parent-hint" hidden></div>
+
+      <!-- Role Selector in Modal -->
+      <div class="field">
+        <label>Family Role</label>
+        <div class="role-selector" id="new-role-group">
+          <button type="button" class="role-pill" data-role="husband">&#9794; Husband</button>
+          <button type="button" class="role-pill" data-role="wife">&#9792; Wife</button>
+          <button type="button" class="role-pill active-male" data-role="boy">&#9794; Boy</button>
+          <button type="button" class="role-pill" data-role="girl">&#9792; Girl</button>
+        </div>
+      </div>
+
       <div class="field-row">
         <div class="field">
           <label for="new-first">First name *</label>
@@ -991,6 +1178,7 @@
   const btnAuth = document.getElementById('btn-auth');
   const btnAdd = document.getElementById('btn-add');
   const btnSaveCloud = document.getElementById('btn-save-cloud');
+  const btnExpandAll = document.getElementById('btn-expand-all');
   const btnSnapGrid = document.getElementById('btn-snap-grid');
   const btnMoveBranch = document.getElementById('btn-move-branch');
   const btnAutoArrange = document.getElementById('btn-auto-arrange');
@@ -1008,6 +1196,7 @@
   let hasInitialFit = false;
   let initialCloudLoaded = false;
   let modalMode = 'person';
+  let newModalRole = 'boy';
   let snapToGrid = true;
   let moveBranchMode = false;
 
@@ -1015,14 +1204,22 @@
   let people = [];
   let nextId = 1;
   let selectedId = null;
+  let collapsedParentIds = new Set(); // tracks parents whose children branch is folded on the canvas
   let panX = 0, panY = 0, zoom = 1;
   let theme = 'system';
   let lastRenderedLayout = { positions: {}, ox: 0, oy: 0 };
 
-  const NODE_W = 110, NODE_H = 110, NODE_GAP_X = 50, NODE_GAP_Y = 76;
+  const NODE_W = 112, NODE_H = 122, NODE_GAP_X = 50, NODE_GAP_Y = 78;
   const GRID_STEP = 40;
   const GEN_LABELS = ['Great-grandparents', 'Grandparents', 'Parents', 'Children', 'Grandchildren'];
   const GEN_H = NODE_H + NODE_GAP_Y;
+
+  const ROLE_META = {
+    husband: { label: 'Husband', symbol: '♂', gender: 'male' },
+    wife:    { label: 'Wife',    symbol: '♀', gender: 'female' },
+    boy:     { label: 'Boy',     symbol: '♂', gender: 'male' },
+    girl:    { label: 'Girl',    symbol: '♀', gender: 'female' }
+  };
 
   /* ── Dragging & Panning State ── */
   let dragState = null;
@@ -1061,6 +1258,10 @@
       document.getElementById(id).disabled = !isEditor;
     });
 
+    document.querySelectorAll('#edit-role-group .role-pill').forEach(btn => {
+      btn.disabled = !isEditor;
+    });
+
     document.querySelectorAll('.editor-only').forEach(el => {
       el.hidden = !isEditor;
     });
@@ -1070,6 +1271,14 @@
       document.getElementById('btn-remove-photo').hidden = !(isEditor && p && p.photo);
     }
   }
+
+  /* ── Expand All Children Branches ── */
+  btnExpandAll.addEventListener('click', () => {
+    collapsedParentIds.clear();
+    render();
+    fitToScreen();
+    if (selectedId) refreshPanelData(selectedId);
+  });
 
   /* ── Snap-to-Grid, Move Branch & Auto-Arrange Controls ── */
   btnSnapGrid.addEventListener('click', () => {
@@ -1113,8 +1322,8 @@
       return;
     }
     searchResults.innerHTML = matches.slice(0, 12).map(p => {
-      const genName = GEN_LABELS[p.gen] || ('Gen ' + p.gen);
-      return '<div class="search-item" data-id="' + p.id + '"><span>' + fullName(p) + '</span><span class="meta">' + genName + '</span></div>';
+      const rInfo = p.role && ROLE_META[p.role] ? ROLE_META[p.role].label : (GEN_LABELS[p.gen] || ('Gen ' + p.gen));
+      return '<div class="search-item" data-id="' + p.id + '"><span>' + fullName(p) + '</span><span class="meta">' + rInfo + '</span></div>';
     }).join('');
     searchResults.hidden = false;
   });
@@ -1125,8 +1334,21 @@
     const id = parseInt(item.dataset.id, 10);
     searchResults.hidden = true;
     searchInput.value = '';
+    // Ensure ancestors are expanded if jumping to a hidden child
+    uncollapseAncestors(id);
+    render();
     focusPerson(id);
   });
+
+  function uncollapseAncestors(personId) {
+    let curr = people.find(x => x.id === personId);
+    const seen = new Set();
+    while (curr && curr.parents && curr.parents.length > 0 && !seen.has(curr.id)) {
+      seen.add(curr.id);
+      curr.parents.forEach(pid => collapsedParentIds.delete(pid));
+      curr = people.find(x => x.id === curr.parents[0]);
+    }
+  }
 
   document.addEventListener('click', e => {
     if (!e.target.closest('.search-wrap')) searchResults.hidden = true;
@@ -1265,6 +1487,7 @@
   function normalizePeople(list) {
     return (list || []).filter(Boolean).map(p => ({
       ...p,
+      role: p.role || null,
       color: p.color || null,
       photo: p.photo || null,
       customX: (p.customX !== undefined && p.customX !== null && !isNaN(Number(p.customX))) ? Number(p.customX) : null,
@@ -1442,6 +1665,47 @@
     return ids;
   }
 
+  /* ── Determine which people are currently visible (respecting collapsed branches) ── */
+  function getVisiblePeople() {
+    if (collapsedParentIds.size === 0) return people;
+
+    const hiddenIds = new Set();
+
+    // Hide any person whose parent(s) are collapsed (unless they also have an uncollapsed non-partner parent)
+    let changed = true;
+    while (changed) {
+      changed = false;
+      people.forEach(p => {
+        if (hiddenIds.has(p.id)) return;
+        const pParents = (p.parents || []).filter(pid => people.some(x => x.id === pid));
+        if (pParents.length === 0) return;
+
+        // If ALL of a child's parents are either collapsed or themselves hidden, hide the child
+        const allParentsCollapsedOrHidden = pParents.every(pid => collapsedParentIds.has(pid) || hiddenIds.has(pid));
+        // Also if any specific mother/parent is collapsed (e.g., Wife 2 collapsed while Husband stays visible)
+        const specificParentCollapsed = pParents.some(pid => {
+          const parentObj = people.find(x => x.id === pid);
+          if (!parentObj) return false;
+          return collapsedParentIds.has(pid);
+        });
+
+        if (allParentsCollapsedOrHidden || specificParentCollapsed) {
+          hiddenIds.add(p.id);
+          // Also hide spouses of hidden children who don't have their own visible parents
+          (p.partners || []).forEach(spId => {
+            const sp = people.find(x => x.id === spId);
+            if (sp && (!sp.parents || sp.parents.length === 0)) {
+              hiddenIds.add(spId);
+            }
+          });
+          changed = true;
+        }
+      });
+    }
+
+    return people.filter(p => !hiddenIds.has(p.id));
+  }
+
   /* ── DOM refs ── */
   const canvas = document.getElementById('tree-canvas');
   const svg = document.getElementById('connector-svg');
@@ -1467,9 +1731,9 @@
   applyTheme();
 
   /* ── Recursive Subtree Layout Engine ── */
-  function computeLayout() {
+  function computeLayout(visiblePeople) {
     const gens = {};
-    people.forEach(p => {
+    visiblePeople.forEach(p => {
       const g = p.gen;
       if (!gens[g]) gens[g] = [];
       gens[g].push(p);
@@ -1538,7 +1802,7 @@
 
     function getChildClusters(cluster) {
       const clusterIds = new Set(cluster.map(c => c.id));
-      const directChildren = people.filter(p =>
+      const directChildren = visiblePeople.filter(p =>
         p.gen === cluster[0].gen + 1 &&
         (p.parents || []).some(pid => clusterIds.has(pid))
       );
@@ -1599,7 +1863,7 @@
         const cluster = memberClusterMap.get(m.id) || [m];
         const key = cluster[0].id;
         if (seenRoots.has(key)) return;
-        const hasParentInTree = cluster.some(c => (c.parents || []).some(pid => people.some(x => x.id === pid)));
+        const hasParentInTree = cluster.some(c => (c.parents || []).some(pid => visiblePeople.some(x => x.id === pid)));
         if (!hasParentInTree) {
           seenRoots.add(key);
           rootClusters.push(cluster);
@@ -1656,7 +1920,7 @@
       rootCursorX += w + NODE_GAP_X * 2;
     });
 
-    people.forEach(p => {
+    visiblePeople.forEach(p => {
       if (!positions[p.id]) {
         positions[p.id] = {
           x: (p.customX !== null && p.customX !== undefined) ? p.customX : 0,
@@ -1674,12 +1938,15 @@
     svg.innerHTML = '';
     emptyState.classList.toggle('hidden', people.length > 0);
 
+    btnExpandAll.hidden = collapsedParentIds.size === 0;
+
     const genCount = new Set(people.map(p => p.gen)).size;
     statsBadge.textContent = people.length + (people.length === 1 ? ' person' : ' people') + (genCount > 0 ? ' • ' + genCount + ' gen' : '');
 
     if (people.length === 0) return;
 
-    const { positions: pos, partnerClusters, siblingGroups } = computeLayout();
+    const visiblePeople = getVisiblePeople();
+    const { positions: pos, partnerClusters, siblingGroups } = computeLayout(visiblePeople);
     const xs = Object.values(pos).map(p => p.x);
     const ys = Object.values(pos).map(p => p.y);
     const minX = Math.min(...xs) - NODE_W * 3;
@@ -1698,8 +1965,8 @@
     const oy = -minY + 120;
     lastRenderedLayout = { positions: pos, ox, oy };
 
-    [...new Set(people.map(p => p.gen))].sort((a, b) => a - b).forEach(g => {
-      const genMembers = people.filter(p => p.gen === g && pos[p.id]);
+    [...new Set(visiblePeople.map(p => p.gen))].sort((a, b) => a - b).forEach(g => {
+      const genMembers = visiblePeople.filter(p => p.gen === g && pos[p.id]);
       const avgY = genMembers.length > 0
         ? Math.min(...genMembers.map(p => pos[p.id].y))
         : (g * GEN_H + 48);
@@ -1778,12 +2045,12 @@
 
     // 3. Parent -> Child branch lines
     const drawnChildBranches = new Set();
-    people.forEach(child => {
+    visiblePeople.forEach(child => {
       const cp = pos[child.id];
       if (!cp || !child.parents || child.parents.length === 0) return;
 
       const validParents = child.parents
-        .map(pid => people.find(x => x.id === pid))
+        .map(pid => visiblePeople.find(x => x.id === pid))
         .filter(p => p && pos[p.id]);
 
       if (validParents.length === 0) return;
@@ -1825,8 +2092,8 @@
       }
     });
 
-    // 4. Person nodes with 2D Drag-and-Drop (Horizontal + Vertical)
-    people.forEach(p => {
+    // 4. Person nodes with Role Badge, Children Fold/Unfold Pill & 2D Drag-and-Drop
+    visiblePeople.forEach(p => {
       const pp = pos[p.id];
       if (!pp) return;
       const node = document.createElement('div');
@@ -1849,6 +2116,15 @@
         photoWrap.appendChild(badge);
       }
 
+      if (p.role && ROLE_META[p.role]) {
+        const rMeta = ROLE_META[p.role];
+        const rBadge = document.createElement('div');
+        rBadge.className = 'node-role-badge ' + rMeta.gender;
+        rBadge.textContent = rMeta.symbol;
+        rBadge.title = rMeta.label;
+        photoWrap.appendChild(rBadge);
+      }
+
       const photoDiv = document.createElement('div');
       photoDiv.className = 'node-photo';
       if (p.photo) {
@@ -1864,6 +2140,29 @@
 
       photoWrap.appendChild(photoDiv);
 
+      // Interactive Children Fold/Unfold Pill on any Husband/Wife/Parent with children
+      const childCount = (p.children || []).filter(cid => people.some(x => x.id === cid)).length;
+      if (childCount > 0) {
+        const isCollapsed = collapsedParentIds.has(p.id);
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'node-children-toggle' + (isCollapsed ? ' collapsed' : '');
+        toggleBtn.textContent = (isCollapsed ? '▸ +' : '▾ ') + childCount;
+        toggleBtn.title = isCollapsed ? ('Show ' + childCount + ' children') : ('Hide ' + childCount + ' children');
+        toggleBtn.addEventListener('pointerdown', e => e.stopPropagation());
+        toggleBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          if (collapsedParentIds.has(p.id)) {
+            collapsedParentIds.delete(p.id);
+          } else {
+            collapsedParentIds.add(p.id);
+          }
+          render();
+          if (selectedId === p.id) refreshPanelData(p.id);
+        });
+        photoWrap.appendChild(toggleBtn);
+      }
+
       const nameDiv = document.createElement('div');
       nameDiv.className = 'node-name';
       nameDiv.textContent = fullName(p);
@@ -1871,11 +2170,14 @@
       node.appendChild(photoWrap);
       node.appendChild(nameDiv);
 
-      if (p.birth || p.death) {
-        const yr = document.createElement('div');
-        yr.className = 'node-years';
-        yr.textContent = (p.birth || '') + (p.death ? ' – ' + p.death : '');
-        node.appendChild(yr);
+      const subParts = [];
+      if (p.role && ROLE_META[p.role]) subParts.push(ROLE_META[p.role].label);
+      if (p.birth || p.death) subParts.push((p.birth || '') + (p.death ? '–' + p.death : ''));
+      if (subParts.length > 0) {
+        const subDiv = document.createElement('div');
+        subDiv.className = 'node-sub';
+        subDiv.textContent = subParts.join(' • ');
+        node.appendChild(subDiv);
       }
 
       node.addEventListener('pointerdown', e => {
@@ -1954,6 +2256,36 @@
   function fullName(p) { return [p.first, p.last].filter(Boolean).join(' ') || 'Unnamed'; }
   function initials(p) { return [(p.first || '')[0], (p.last || '')[0]].filter(Boolean).join('').toUpperCase() || '?'; }
 
+  /* ── Role Pill Controls (Edit Panel & New Person Modal) ── */
+  function updateRolePills(containerSelector, activeRole) {
+    document.querySelectorAll(containerSelector + ' .role-pill').forEach(btn => {
+      const r = btn.dataset.role;
+      btn.classList.remove('active-male', 'active-female');
+      if (r === activeRole && ROLE_META[r]) {
+        btn.classList.add(ROLE_META[r].gender === 'male' ? 'active-male' : 'active-female');
+      }
+    });
+  }
+
+  document.getElementById('edit-role-group').addEventListener('click', e => {
+    const btn = e.target.closest('.role-pill');
+    if (!btn || !isEditor || !selectedId) return;
+    const p = people.find(x => x.id === selectedId);
+    if (!p) return;
+    const clickedRole = btn.dataset.role;
+    p.role = (p.role === clickedRole) ? null : clickedRole;
+    updateRolePills('#edit-role-group', p.role);
+    save();
+    render();
+  });
+
+  document.getElementById('new-role-group').addEventListener('click', e => {
+    const btn = e.target.closest('.role-pill');
+    if (!btn) return;
+    newModalRole = btn.dataset.role;
+    updateRolePills('#new-role-group', newModalRole);
+  });
+
   /* ── Panel & Color Picker Controls ── */
   const editColorInput = document.getElementById('edit-color');
   const panelPhotoBtn = document.getElementById('panel-photo-btn');
@@ -2011,6 +2343,19 @@
     document.getElementById('new-color').value = btn.dataset.color;
   });
 
+  /* ── Toggle Branch Visibility from Side Panel ── */
+  const btnToggleBranchVis = document.getElementById('btn-toggle-branch-vis');
+  btnToggleBranchVis.addEventListener('click', () => {
+    if (!selectedId) return;
+    if (collapsedParentIds.has(selectedId)) {
+      collapsedParentIds.delete(selectedId);
+    } else {
+      collapsedParentIds.add(selectedId);
+    }
+    render();
+    refreshPanelData(selectedId);
+  });
+
   function refreshPanelData(id) {
     const p = people.find(x => x.id === id);
     if (!p) return;
@@ -2024,6 +2369,7 @@
     document.getElementById('edit-notes').value = p.notes || '';
     editColorInput.value = p.color || '#7c5c3a';
     applyPanelColorPreview(p.color);
+    updateRolePills('#edit-role-group', p.role);
 
     const img = document.getElementById('panel-photo-img');
     const ini = document.getElementById('panel-photo-initials');
@@ -2041,8 +2387,132 @@
 
     populateRelSelects(id);
     renderRelTags('parents', p.parents || [], id);
-    renderRelTags('children', p.children || [], id);
+    renderChildrenOrganizer(p);
     renderRelTags('partners', p.partners || [], id);
+  }
+
+  /* ── Organized Children List (ordered #1 -> last, with ↑ / ↓ reorder & click-to-jump) ── */
+  function renderChildrenOrganizer(parentPerson) {
+    const container = document.getElementById('children-organizer-list');
+    const titleEl = document.getElementById('children-section-title');
+    container.innerHTML = '';
+
+    const childObjs = (parentPerson.children || [])
+      .map(cid => people.find(x => x.id === cid))
+      .filter(Boolean)
+      .sort((a, b) => {
+        const aOrd = (a.order !== null && a.order !== undefined) ? Number(a.order) : 999999;
+        const bOrd = (b.order !== null && b.order !== undefined) ? Number(b.order) : 999999;
+        if (aOrd !== bOrd) return aOrd - bOrd;
+        return a.id - b.id;
+      });
+
+    titleEl.textContent = 'Children (' + childObjs.length + ')';
+
+    if (childObjs.length > 0) {
+      btnToggleBranchVis.hidden = false;
+      const isCollapsed = collapsedParentIds.has(parentPerson.id);
+      btnToggleBranchVis.textContent = isCollapsed ? '▸ Show on Tree' : '▾ Hide on Tree';
+    } else {
+      btnToggleBranchVis.hidden = true;
+    }
+
+    if (childObjs.length === 0) {
+      const emptyNote = document.createElement('div');
+      emptyNote.style.fontSize = '0.78rem';
+      emptyNote.style.color = 'var(--fg3)';
+      emptyNote.textContent = 'No children added yet.';
+      container.appendChild(emptyNote);
+      return;
+    }
+
+    childObjs.forEach((child, idx) => {
+      const row = document.createElement('div');
+      row.className = 'child-org-row';
+
+      const info = document.createElement('div');
+      info.className = 'child-org-info';
+      info.title = 'Click to open ' + fullName(child);
+      info.addEventListener('click', () => {
+        collapsedParentIds.delete(parentPerson.id);
+        render();
+        focusPerson(child.id);
+      });
+
+      const numBadge = document.createElement('span');
+      numBadge.className = 'child-org-num';
+      numBadge.textContent = '#' + (child.order !== null && child.order !== undefined ? child.order : (idx + 1));
+
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'child-org-name';
+      nameSpan.textContent = fullName(child);
+
+      info.appendChild(numBadge);
+      info.appendChild(nameSpan);
+
+      if (child.role && ROLE_META[child.role]) {
+        const roleSpan = document.createElement('span');
+        roleSpan.className = 'child-org-role';
+        roleSpan.textContent = ROLE_META[child.role].symbol + ' ' + ROLE_META[child.role].label;
+        info.appendChild(roleSpan);
+      }
+
+      row.appendChild(info);
+
+      if (isEditor) {
+        const actions = document.createElement('div');
+        actions.className = 'child-org-actions';
+
+        const btnUp = document.createElement('button');
+        btnUp.type = 'button';
+        btnUp.className = 'btn-mini';
+        btnUp.textContent = '↑';
+        btnUp.title = 'Move earlier (left)';
+        btnUp.disabled = idx === 0;
+        btnUp.addEventListener('click', () => reorderChildInGroup(childObjs, idx, -1));
+
+        const btnDown = document.createElement('button');
+        btnDown.type = 'button';
+        btnDown.className = 'btn-mini';
+        btnDown.textContent = '↓';
+        btnDown.title = 'Move later (right)';
+        btnDown.disabled = idx === childObjs.length - 1;
+        btnDown.addEventListener('click', () => reorderChildInGroup(childObjs, idx, 1));
+
+        const btnUnlink = document.createElement('button');
+        btnUnlink.type = 'button';
+        btnUnlink.className = 'btn-mini danger';
+        btnUnlink.textContent = '×';
+        btnUnlink.title = 'Unlink child';
+        btnUnlink.addEventListener('click', () => removeRelation('children', parentPerson.id, child.id));
+
+        actions.appendChild(btnUp);
+        actions.appendChild(btnDown);
+        actions.appendChild(btnUnlink);
+        row.appendChild(actions);
+      }
+
+      container.appendChild(row);
+    });
+  }
+
+  function reorderChildInGroup(sortedChildren, index, delta) {
+    if (!isEditor) return;
+    const swapIdx = index + delta;
+    if (swapIdx < 0 || swapIdx >= sortedChildren.length) return;
+
+    // Normalize sequential orders 1..N first, then swap
+    sortedChildren.forEach((c, i) => {
+      c.order = i + 1;
+      c.customX = null;
+    });
+    const temp = sortedChildren[index].order;
+    sortedChildren[index].order = sortedChildren[swapIdx].order;
+    sortedChildren[swapIdx].order = temp;
+
+    save();
+    render();
+    if (selectedId) refreshPanelData(selectedId);
   }
 
   function selectPerson(id) {
@@ -2103,7 +2573,7 @@
     if (!parent.children.includes(childId)) parent.children.push(childId);
     if (!child.parents.includes(selectedId)) child.parents.push(selectedId);
     syncGenerations();
-    save(); render(); renderRelTags('children', parent.children, selectedId);
+    save(); render(); refreshPanelData(selectedId);
   });
 
   document.getElementById('btn-add-partner').addEventListener('click', () => {
@@ -2130,15 +2600,16 @@
     if (type === 'parents') {
       p.parents = p.parents.filter(id => id !== toId);
       if (other) other.children = (other.children || []).filter(id => id !== fromId);
+      save(); render(); renderRelTags('parents', p.parents || [], fromId);
     } else if (type === 'children') {
       p.children = p.children.filter(id => id !== toId);
       if (other) other.parents = (other.parents || []).filter(id => id !== fromId);
+      save(); render(); refreshPanelData(fromId);
     } else if (type === 'partners') {
       p.partners = p.partners.filter(id => id !== toId);
       if (other) other.partners = (other.partners || []).filter(id => id !== fromId);
+      save(); render(); renderRelTags('partners', p.partners || [], fromId);
     }
-    save(); render();
-    renderRelTags(type, p[type] || [], fromId);
   }
 
   /* ── Save ── */
@@ -2240,7 +2711,6 @@
 
   /* ── Helper: Determine father's first name to use as child's last name ── */
   function resolveFatherFirstName(parentPerson, checkedIds) {
-    // If parentPerson has children or partners, identify the father among the checked parents
     const checkedParents = checkedIds
       .map(id => people.find(x => x.id === id))
       .filter(Boolean);
@@ -2249,12 +2719,15 @@
       return checkedParents[0].first || '';
     }
     if (checkedParents.length >= 2) {
-      // If one parent has multiple spouses (hub), that parent is the husband/father
+      // 1. Prefer the checked parent explicitly tagged as 'husband' or 'boy'
+      const maleParent = checkedParents.find(p => p.role === 'husband' || p.role === 'boy');
+      if (maleParent) return maleParent.first || '';
+
+      // 2. If one parent has multiple spouses (hub), that parent is the husband/father
       const hub = checkedParents.find(p => (p.partners || []).length > 1);
       if (hub) return hub.first || '';
 
-      // If parentPerson is the one who has parents in the tree (bloodline parent), prefer their first name;
-      // otherwise prefer whichever checked parent has parents in the tree (usually the father in patrilineal trees)
+      // 3. Prefer the bloodline parent who has parents in the tree
       const bloodlineParent = checkedParents.find(p => (p.parents || []).length > 0);
       if (bloodlineParent) return bloodlineParent.first || '';
 
@@ -2276,6 +2749,9 @@
     const hintEl = document.getElementById('modal-parent-hint');
 
     if (parentPerson) {
+      newModalRole = 'boy';
+      updateRolePills('#new-role-group', newModalRole);
+
       const partners = (parentPerson.partners || [])
         .map(pid => people.find(x => x.id === pid))
         .filter(Boolean);
@@ -2293,11 +2769,9 @@
       hintEl.innerHTML = html;
       hintEl.hidden = false;
 
-      // Auto-fill child's last name with the father's first name
       const initialCheckedIds = [parentPerson.id, ...(autoCheckSpouse && partners[0] ? [partners[0].id] : [])];
       document.getElementById('new-last').value = resolveFatherFirstName(parentPerson, initialCheckedIds);
 
-      // Update last name dynamically if parent checkboxes are toggled
       hintEl.querySelectorAll('input[name="modal-parent-cb"]').forEach(cb => {
         cb.addEventListener('change', () => {
           const checkedNow = Array.from(hintEl.querySelectorAll('input[name="modal-parent-cb"]:checked'))
@@ -2316,6 +2790,8 @@
       const nextOrder = existingChildren.length === 0 ? 1 : (maxOrder > 0 ? maxOrder + 1 : existingChildren.length + 1);
       document.getElementById('new-order').value = String(nextOrder);
     } else {
+      newModalRole = 'husband';
+      updateRolePills('#new-role-group', newModalRole);
       titleEl.textContent = 'New family member';
       hintEl.hidden = true;
       hintEl.innerHTML = '';
@@ -2359,12 +2835,15 @@
       chosenParentIds = Array.from(document.querySelectorAll('input[name="modal-parent-cb"]:checked'))
         .map(cb => parseInt(cb.value, 10))
         .filter(pid => people.some(x => x.id === pid));
+      // Uncollapse parent branch so the newly added child is immediately visible
+      chosenParentIds.forEach(pid => collapsedParentIds.delete(pid));
     }
 
     const newChildId = nextId++;
 
     const p = {
       id: newChildId,
+      role: newModalRole || null,
       first,
       last: document.getElementById('new-last').value.trim(),
       birth: document.getElementById('new-birth').value.trim(),

@@ -132,13 +132,13 @@
       border: 1px solid var(--node-border);
       border-radius: 6px;
       padding: 0.35rem 0.65rem;
-      width: 160px;
+      width: 155px;
       outline: none;
       transition: border-color 0.15s, width 0.2s;
     }
     #search-input:focus {
       border-color: var(--accent);
-      width: 200px;
+      width: 195px;
     }
     #search-results {
       position: absolute;
@@ -154,8 +154,8 @@
       z-index: 60;
     }
     .search-item {
-      padding: 0.5rem 0.75rem;
-      font-size: 0.8rem;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.82rem;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
@@ -224,6 +224,7 @@
       top: 0; left: 0;
       transform-origin: 0 0;
       pointer-events: none;
+      will-change: transform;
     }
 
     #tree-canvas.show-grid {
@@ -266,7 +267,7 @@
 
     .person-node {
       position: absolute;
-      width: 112px;
+      width: 116px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -276,7 +277,6 @@
       user-select: none;
       pointer-events: auto;
       touch-action: none;
-      transition: opacity 0.2s;
     }
 
     .person-node.dimmed {
@@ -288,9 +288,8 @@
     }
     .person-node.dragging {
       cursor: grabbing;
-      z-index: 25;
-      opacity: 0.92;
-      transform: scale(1.04);
+      z-index: 30;
+      opacity: 0.94;
     }
 
     .node-photo-wrap {
@@ -310,7 +309,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: border-color 0.2s, box-shadow 0.2s;
       position: relative;
     }
 
@@ -372,47 +370,46 @@
     .node-role-badge.male { background: #2b6cb0; }
     .node-role-badge.female { background: #b83280; }
 
-    /* Father / Parent Whole-Branch Drag Handle Icon (Bottom-Right of Avatar) */
+    /* Large, thumb-friendly Whole-Branch Drag Handle Pill for mobile & desktop */
     .node-branch-drag-btn {
-      position: absolute;
-      bottom: -4px;
-      right: -6px;
-      width: 24px;
-      height: 24px;
-      padding: 0;
-      border-radius: 50%;
+      margin-top: 3px;
+      min-height: 32px;
+      padding: 4px 12px;
+      border-radius: 16px;
       background: var(--accent);
       color: #fff;
       font-size: 0.78rem;
-      line-height: 1;
-      display: flex;
+      font-weight: 600;
+      line-height: 1.2;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 4px;
       border: 2px solid var(--bg);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.28);
       z-index: 5;
       cursor: move;
       touch-action: none;
     }
-    .node-branch-drag-btn:hover {
+    .node-branch-drag-btn:hover,
+    .node-branch-drag-btn:active {
       background: var(--accent2);
       color: var(--fg);
-      transform: scale(1.12);
     }
 
     /* Expand / Collapse Children Pill directly beneath any parent */
     .node-children-toggle {
       position: absolute;
       bottom: -8px;
-      left: 38%;
+      left: 50%;
       transform: translateX(-50%);
       background: var(--bg2);
       color: var(--accent);
       border: 1px solid var(--accent);
       border-radius: 12px;
-      font-size: 0.65rem;
+      font-size: 0.68rem;
       font-weight: 700;
-      padding: 1px 7px;
+      padding: 2px 8px;
       white-space: nowrap;
       box-shadow: 0 1px 4px rgba(0,0,0,0.2);
       z-index: 4;
@@ -433,7 +430,7 @@
       color: var(--fg);
       text-align: center;
       line-height: 1.3;
-      max-width: 105px;
+      max-width: 108px;
       text-wrap: balance;
       margin-top: 2px;
     }
@@ -465,7 +462,7 @@
       background: var(--panel-bg);
       border-left: 1px solid var(--node-border);
       transform: translateX(100%);
-      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
       z-index: 100;
       overflow-y: auto;
       display: flex;
@@ -564,7 +561,7 @@
       gap: 0.35rem;
     }
     .role-pill {
-      padding: 0.45rem 0.25rem;
+      padding: 0.5rem 0.25rem;
       font-size: 0.75rem;
       font-weight: 600;
       border-radius: 6px;
@@ -674,7 +671,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.45rem;
-      padding: 0.45rem 0.6rem;
+      padding: 0.5rem 0.65rem;
       border-radius: 8px;
       background: var(--bg);
       border: 1px solid var(--node-border);
@@ -720,8 +717,8 @@
       flex-shrink: 0;
     }
     .btn-mini {
-      padding: 0.2rem 0.42rem;
-      font-size: 0.72rem;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.75rem;
       border-radius: 4px;
       background: transparent;
       color: var(--fg2);
@@ -862,7 +859,7 @@
       overflow: visible;
       pointer-events: none;
     }
-    .connector-line { stroke: var(--line); stroke-width: 2; fill: none; transition: opacity 0.2s; }
+    .connector-line { stroke: var(--line); stroke-width: 2; fill: none; }
     .partner-line { stroke: var(--accent2); stroke-width: 2; stroke-dasharray: 4 4; fill: none; }
 
     #empty-state {
@@ -882,7 +879,7 @@
       #panel { width: 100vw; }
       .field-row { grid-template-columns: 1fr; }
       #drag-hint-pill, .stats-badge { display: none; }
-      #search-input { width: 120px; }
+      #search-input { width: 115px; }
     }
 
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -929,7 +926,7 @@
     </div>
   </div>
 
-  <div id="drag-hint-pill" hidden>Tip: Drag the ✥ icon on any father/parent to move all wives &amp; children together</div>
+  <div id="drag-hint-pill" hidden>Tip: Drag the "✥ Move" pill under any parent to move all wives &amp; children together</div>
 
   <div id="zoom-controls">
     <button class="btn-icon" id="btn-zoom-out" title="Zoom out">&#8722;</button>
@@ -1252,8 +1249,9 @@
   let panX = 0, panY = 0, zoom = 1;
   let theme = 'system';
   let lastRenderedLayout = { positions: {}, ox: 0, oy: 0 };
+  let nodeElementMap = new Map(); // personId -> DOM element for smooth 60fps mobile dragging
 
-  const NODE_W = 112, NODE_H = 122, NODE_GAP_X = 50, NODE_GAP_Y = 78;
+  const NODE_W = 116, NODE_H = 148, NODE_GAP_X = 50, NODE_GAP_Y = 74;
   const GRID_STEP = 40;
   const GEN_LABELS = ['Great-grandparents', 'Grandparents', 'Parents', 'Children', 'Grandchildren'];
   const GEN_H = NODE_H + NODE_GAP_Y;
@@ -1267,9 +1265,23 @@
 
   /* ── Dragging & Panning State ── */
   let dragState = null;
+  let dragRafId = null;
   let panState = null;
+  let panRafId = null;
   let activeTouches = new Map();
   let pinchStart = null;
+
+  function resetTouchTracking() {
+    activeTouches.clear();
+    pinchStart = null;
+    panState = null;
+    dragState = null;
+    if (dragRafId) { cancelAnimationFrame(dragRafId); dragRafId = null; }
+    if (panRafId) { cancelAnimationFrame(panRafId); panRafId = null; }
+    wrap.classList.remove('panning');
+  }
+  window.addEventListener('blur', resetTouchTracking);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) resetTouchTracking(); });
 
   /* ── Auth State Listener ── */
   onAuthStateChanged(auth, (user) => {
@@ -1322,7 +1334,6 @@
     const root = people.find(x => x.id === rootId);
     if (!root) return setIds;
 
-    // Ancestors (upwards)
     const upQueue = [...(root.parents || [])];
     while (upQueue.length > 0) {
       const pid = upQueue.shift();
@@ -1334,7 +1345,6 @@
       }
     }
 
-    // Spouses + Descendants (downwards)
     (root.partners || []).forEach(sp => setIds.add(sp));
     const downQueue = [...(root.children || [])];
     while (downQueue.length > 0) {
@@ -1811,7 +1821,7 @@
   try { const t = localStorage.getItem('ftree_theme'); if (t) theme = t; } catch(e) {}
   applyTheme();
 
-  /* ── Recursive Subtree Layout Engine (Supports Cousin Marriages & Multi-Wife Families) ── */
+  /* ── Recursive Subtree Layout Engine ── */
   function computeLayout(visiblePeople) {
     const gens = {};
     visiblePeople.forEach(p => {
@@ -1855,7 +1865,6 @@
 
         cluster.sort(baseCompare);
 
-        // If 1 hub has 2 partners, place Hub in middle: [Wife 1, Hub, Wife 2]
         if (cluster.length === 3) {
           const hub = cluster.find(c => (c.partners || []).filter(pid => cluster.some(x => x.id === pid)).length === 2);
           if (hub) {
@@ -1870,7 +1879,6 @@
         }
       });
 
-      // Group brothers & sisters by exact parent set
       const parentSetMap = new Map();
       members.forEach(m => {
         if (!m.parents || m.parents.length === 0) return;
@@ -1883,9 +1891,8 @@
       });
     });
 
-    // Assign each child cluster to ONE canonical primary parent cluster so cousin marriages never duplicate nodes
     const claimedChildClusterKeys = new Set();
-    const canonicalChildClustersMap = new Map(); // parentClusterFirstId -> Array<childCluster>
+    const canonicalChildClustersMap = new Map();
 
     Object.keys(gens).sort((a, b) => Number(a) - Number(b)).forEach(g => {
       const seenInGen = new Set();
@@ -1917,7 +1924,6 @@
           const cKey = cCluster[0].id;
           if (!claimedChildClusterKeys.has(cKey)) {
             claimedChildClusterKeys.add(cKey);
-            // If this is a cousin marriage (both spouses have parents in the tree), place the husband on left & wife on right
             if (cCluster.length === 2 && (cCluster[0].parents || []).length > 0 && (cCluster[1].parents || []).length > 0) {
               const husbandFirst = cCluster.find(x => x.role === 'husband' || x.role === 'boy');
               const wifeSecond = cCluster.find(x => x.role === 'wife' || x.role === 'girl');
@@ -2039,9 +2045,30 @@
     return { positions, partnerClusters, siblingGroups };
   }
 
+  /* ── Fast Lightweight Drag Preview (Moves DOM nodes via rAF without rebuilding DOM/SVG every frame) ── */
+  function scheduleDragVisualUpdate() {
+    if (dragRafId) return;
+    dragRafId = requestAnimationFrame(() => {
+      dragRafId = null;
+      if (!dragState) return;
+      const { ox, oy } = lastRenderedLayout;
+      dragState.origPositions.forEach((orig, tid) => {
+        const targetPerson = people.find(x => x.id === tid);
+        const el = nodeElementMap.get(tid);
+        if (!targetPerson || !el) return;
+        const x = (targetPerson.customX !== null && targetPerson.customX !== undefined) ? targetPerson.customX : orig.x;
+        const y = (targetPerson.customY !== null && targetPerson.customY !== undefined) ? targetPerson.customY : orig.y;
+        el.style.left = (x + ox) + 'px';
+        el.style.top = (y + oy) + 'px';
+        el.classList.add('dragging');
+      });
+    });
+  }
+
   /* ── Render ── */
   function render() {
     Array.from(canvas.querySelectorAll('.person-node,.partner-heart,.gen-label,.couple-box,.sibling-box')).forEach(el => el.remove());
+    nodeElementMap.clear();
     svg.innerHTML = '';
     emptyState.classList.toggle('hidden', people.length > 0);
 
@@ -2096,7 +2123,7 @@
       const leftX = Math.min(...coords.map(c => c.x)) + ox - 16;
       const rightX = Math.max(...coords.map(c => c.x)) + ox + NODE_W + 16;
       const topY = Math.min(...coords.map(c => c.y)) + oy - 16;
-      const bottomY = Math.max(...coords.map(c => c.y)) + oy + NODE_H + 20;
+      const bottomY = Math.max(...coords.map(c => c.y)) + oy + NODE_H + 16;
 
       const sBox = document.createElement('div');
       sBox.className = 'sibling-box';
@@ -2117,7 +2144,7 @@
       const leftX = clusterCoords[0].pos.x + ox - 8;
       const rightX = clusterCoords[clusterCoords.length - 1].pos.x + ox + NODE_W + 8;
       const topY = Math.min(...clusterCoords.map(c => c.pos.y)) + oy - 8;
-      const bottomY = Math.max(...clusterCoords.map(c => c.pos.y)) + oy + NODE_H + 12;
+      const bottomY = Math.max(...clusterCoords.map(c => c.pos.y)) + oy + NODE_H + 10;
 
       const box = document.createElement('div');
       box.className = 'couple-box';
@@ -2131,8 +2158,8 @@
         const leftMember = clusterCoords[i];
         const rightMember = clusterCoords[i + 1];
 
-        const x1 = leftMember.pos.x + ox + NODE_W - 16;
-        const x2 = rightMember.pos.x + ox + 16;
+        const x1 = leftMember.pos.x + ox + NODE_W - 18;
+        const x2 = rightMember.pos.x + ox + 18;
         const y1 = leftMember.pos.y + oy + 36;
         const y2 = rightMember.pos.y + oy + 36;
 
@@ -2176,7 +2203,7 @@
         const py = ((p1.y + p2.y) / 2) + oy;
 
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        const startY = py + NODE_H - 18;
+        const startY = py + NODE_H - 12;
         const my = (startY + cy) / 2;
         path.setAttribute('d', 'M' + px + ',' + startY + ' C' + px + ',' + my + ' ' + cx + ',' + my + ' ' + cx + ',' + cy);
         path.setAttribute('class', 'connector-line');
@@ -2205,7 +2232,7 @@
       }
     });
 
-    // 4. Person nodes with Role Badge, Father Branch Drag Handle (✥), Children Toggle & 2D Drag
+    // 4. Person nodes with Role Badge, Large Touch-Friendly "✥ Move" Pill, Children Toggle & 2D Drag
     visiblePeople.forEach(p => {
       const pp = pos[p.id];
       if (!pp) return;
@@ -2221,6 +2248,7 @@
       if (p.color) {
         node.style.setProperty('--node-color', p.color);
       }
+      nodeElementMap.set(p.id, node);
 
       const photoWrap = document.createElement('div');
       photoWrap.className = 'node-photo-wrap';
@@ -2259,70 +2287,6 @@
 
       const childCount = (p.children || []).filter(cid => people.some(x => x.id === cid)).length;
       const hasPartners = (p.partners || []).some(pid => people.some(x => x.id === pid));
-
-      // Dedicated Whole-Branch Drag Icon (✥) on any Father / Husband / Parent with wives or children
-      if (isEditor && (childCount > 0 || hasPartners)) {
-        const branchDragBtn = document.createElement('button');
-        branchDragBtn.type = 'button';
-        branchDragBtn.className = 'node-branch-drag-btn';
-        branchDragBtn.textContent = '✥';
-        branchDragBtn.title = 'Drag to move ' + fullName(p) + ', all wives & children together';
-        branchDragBtn.addEventListener('pointerdown', e => {
-          if (e.pointerType === 'mouse' && e.button !== 0) return;
-          e.stopPropagation();
-
-          const targetIds = getBranchMemberIds(p.id);
-          const origPositions = new Map();
-          targetIds.forEach(tid => {
-            const tPos = pos[tid];
-            if (tPos) origPositions.set(tid, { x: tPos.x, y: tPos.y });
-          });
-
-          dragState = {
-            personId: p.id,
-            pointerId: e.pointerId,
-            startX: e.clientX,
-            startY: e.clientY,
-            origPositions,
-            moved: true,
-            isHandle: true
-          };
-          branchDragBtn.setPointerCapture(e.pointerId);
-        });
-
-        branchDragBtn.addEventListener('pointermove', e => {
-          if (!dragState || dragState.personId !== p.id || dragState.pointerId !== e.pointerId) return;
-          const dx = (e.clientX - dragState.startX) / zoom;
-          const dy = (e.clientY - dragState.startY) / zoom;
-
-          dragState.origPositions.forEach((orig, tid) => {
-            const targetPerson = people.find(x => x.id === tid);
-            if (!targetPerson) return;
-            let nextX = orig.x + dx;
-            let nextY = orig.y + dy;
-            if (snapToGrid) {
-              nextX = Math.round(nextX / GRID_STEP) * GRID_STEP;
-              nextY = Math.round(nextY / GRID_STEP) * GRID_STEP;
-            }
-            targetPerson.customX = nextX;
-            targetPerson.customY = nextY;
-          });
-          render();
-        });
-
-        branchDragBtn.addEventListener('pointerup', e => {
-          if (!dragState || dragState.personId !== p.id || dragState.pointerId !== e.pointerId) return;
-          dragState = null;
-          save();
-          render();
-        });
-
-        branchDragBtn.addEventListener('pointercancel', () => {
-          dragState = null;
-        });
-
-        photoWrap.appendChild(branchDragBtn);
-      }
 
       // Interactive Children Fold/Unfold Pill
       if (childCount > 0) {
@@ -2363,9 +2327,80 @@
         node.appendChild(subDiv);
       }
 
+      // Large, thumb-friendly Whole-Branch Drag Pill ("✥ Move") for Father / Husband / Parent
+      if (isEditor && (childCount > 0 || hasPartners)) {
+        const branchDragBtn = document.createElement('button');
+        branchDragBtn.type = 'button';
+        branchDragBtn.className = 'node-branch-drag-btn';
+        branchDragBtn.innerHTML = '&#10019; Move';
+        branchDragBtn.title = 'Drag to move ' + fullName(p) + ', all wives & children together';
+        branchDragBtn.addEventListener('pointerdown', e => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          e.stopPropagation();
+          activeTouches.clear();
+          pinchStart = null;
+          panState = null;
+
+          const targetIds = getBranchMemberIds(p.id);
+          const origPositions = new Map();
+          targetIds.forEach(tid => {
+            const tPos = pos[tid];
+            if (tPos) origPositions.set(tid, { x: tPos.x, y: tPos.y });
+          });
+
+          dragState = {
+            personId: p.id,
+            pointerId: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY,
+            origPositions,
+            moved: true,
+            isHandle: true
+          };
+          try { branchDragBtn.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+
+        branchDragBtn.addEventListener('pointermove', e => {
+          if (!dragState || dragState.personId !== p.id || dragState.pointerId !== e.pointerId) return;
+          e.stopPropagation();
+          const dx = (e.clientX - dragState.startX) / zoom;
+          const dy = (e.clientY - dragState.startY) / zoom;
+
+          dragState.origPositions.forEach((orig, tid) => {
+            const targetPerson = people.find(x => x.id === tid);
+            if (!targetPerson) return;
+            let nextX = orig.x + dx;
+            let nextY = orig.y + dy;
+            if (snapToGrid) {
+              nextX = Math.round(nextX / GRID_STEP) * GRID_STEP;
+              nextY = Math.round(nextY / GRID_STEP) * GRID_STEP;
+            }
+            targetPerson.customX = nextX;
+            targetPerson.customY = nextY;
+          });
+          scheduleDragVisualUpdate();
+        });
+
+        const finishHandleDrag = e => {
+          if (!dragState || dragState.personId !== p.id || dragState.pointerId !== e.pointerId) return;
+          e.stopPropagation();
+          dragState = null;
+          save();
+          render();
+        };
+
+        branchDragBtn.addEventListener('pointerup', finishHandleDrag);
+        branchDragBtn.addEventListener('pointercancel', finishHandleDrag);
+
+        node.appendChild(branchDragBtn);
+      }
+
       node.addEventListener('pointerdown', e => {
         if (!isEditor || (e.pointerType === 'mouse' && e.button !== 0)) return;
         e.stopPropagation();
+        activeTouches.clear();
+        pinchStart = null;
+        panState = null;
 
         const targetIds = moveBranchMode ? getBranchMemberIds(p.id) : new Set([p.id]);
         const origPositions = new Map();
@@ -2382,15 +2417,16 @@
           origPositions,
           moved: false
         };
-        node.setPointerCapture(e.pointerId);
+        try { node.setPointerCapture(e.pointerId); } catch (_) {}
       });
 
       node.addEventListener('pointermove', e => {
         if (!dragState || dragState.personId !== p.id || dragState.pointerId !== e.pointerId || dragState.isHandle) return;
+        e.stopPropagation();
         const dx = (e.clientX - dragState.startX) / zoom;
         const dy = (e.clientY - dragState.startY) / zoom;
 
-        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+        if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
           dragState.moved = true;
         }
         if (!dragState.moved) return;
@@ -2408,11 +2444,12 @@
           targetPerson.customY = nextY;
         });
 
-        render();
+        scheduleDragVisualUpdate();
       });
 
-      node.addEventListener('pointerup', e => {
+      const finishNodeDrag = e => {
         if (!dragState || dragState.personId !== p.id || dragState.pointerId !== e.pointerId || dragState.isHandle) return;
+        e.stopPropagation();
         const wasDragged = dragState.moved;
         dragState = null;
         if (wasDragged) {
@@ -2421,11 +2458,10 @@
         } else {
           selectPerson(p.id);
         }
-      });
+      };
 
-      node.addEventListener('pointercancel', () => {
-        dragState = null;
-      });
+      node.addEventListener('pointerup', finishNodeDrag);
+      node.addEventListener('pointercancel', finishNodeDrag);
 
       node.addEventListener('click', e => {
         e.stopPropagation();
@@ -3083,15 +3119,27 @@
     if (people.length === 1) fitToScreen();
   });
 
-  /* ── Unified Canvas Pan & Zoom ── */
+  /* ── Unified Canvas Pan & Zoom (rAF throttled + leak-proof touch cleanup for Z Fold / mobile) ── */
   function applyTransform() {
-    canvas.style.transform = 'translate(' + panX + 'px,' + panY + 'px) scale(' + zoom + ')';
+    canvas.style.transform = 'translate3d(' + panX + 'px,' + panY + 'px,0) scale(' + zoom + ')';
+  }
+
+  function schedulePanTransform() {
+    if (panRafId) return;
+    panRafId = requestAnimationFrame(() => {
+      panRafId = null;
+      applyTransform();
+    });
   }
 
   wrap.addEventListener('pointerdown', e => {
     if (dragState) return;
     if (e.target.closest('.person-node')) return;
 
+    // Prune any stale touch entries if browser reports 0 or 1 active touch
+    if (e.pointerType === 'touch' && activeTouches.size > 2) {
+      activeTouches.clear();
+    }
     activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
     if (activeTouches.size === 2) {
@@ -3115,10 +3163,12 @@
       moved: false
     };
     wrap.classList.add('panning');
-    wrap.setPointerCapture(e.pointerId);
+    try { wrap.setPointerCapture(e.pointerId); } catch (_) {}
   });
 
   wrap.addEventListener('pointermove', e => {
+    if (dragState) return;
+
     if (activeTouches.has(e.pointerId)) {
       activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
     }
@@ -3135,17 +3185,17 @@
       panX = midX - (pinchStart.midX - rect.left - pinchStart.panX) * appliedFactor;
       panY = midY - (pinchStart.midY - rect.top - pinchStart.panY) * appliedFactor;
       zoom = nextZoom;
-      applyTransform();
+      schedulePanTransform();
       return;
     }
 
     if (!panState || panState.pointerId !== e.pointerId) return;
-    if (Math.abs(e.clientX - panState.rawX) > 4 || Math.abs(e.clientY - panState.rawY) > 4) {
+    if (Math.abs(e.clientX - panState.rawX) > 6 || Math.abs(e.clientY - panState.rawY) > 6) {
       panState.moved = true;
     }
     panX = e.clientX - panState.startX;
     panY = e.clientY - panState.startY;
-    applyTransform();
+    schedulePanTransform();
   });
 
   function endPan(e) {
@@ -3166,6 +3216,14 @@
 
   wrap.addEventListener('pointerup', endPan);
   wrap.addEventListener('pointercancel', endPan);
+  wrap.addEventListener('touchend', e => {
+    if (e.touches.length === 0) {
+      activeTouches.clear();
+      pinchStart = null;
+      panState = null;
+      wrap.classList.remove('panning');
+    }
+  }, { passive: true });
 
   wrap.addEventListener('wheel', e => {
     e.preventDefault();

@@ -276,6 +276,11 @@
       user-select: none;
       pointer-events: auto;
       touch-action: none;
+      transition: opacity 0.2s;
+    }
+
+    .person-node.dimmed {
+      opacity: 0.22;
     }
 
     .person-node.editable {
@@ -367,11 +372,39 @@
     .node-role-badge.male { background: #2b6cb0; }
     .node-role-badge.female { background: #b83280; }
 
+    /* Father / Parent Whole-Branch Drag Handle Icon (Bottom-Right of Avatar) */
+    .node-branch-drag-btn {
+      position: absolute;
+      bottom: -4px;
+      right: -6px;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.78rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--bg);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      z-index: 5;
+      cursor: move;
+      touch-action: none;
+    }
+    .node-branch-drag-btn:hover {
+      background: var(--accent2);
+      color: var(--fg);
+      transform: scale(1.12);
+    }
+
     /* Expand / Collapse Children Pill directly beneath any parent */
     .node-children-toggle {
       position: absolute;
       bottom: -8px;
-      left: 50%;
+      left: 38%;
       transform: translateX(-50%);
       background: var(--bg2);
       color: var(--accent);
@@ -451,12 +484,18 @@
       justify-content: space-between;
       padding: 1rem 1.25rem;
       z-index: 1;
+      gap: 0.5rem;
     }
     .panel-header h2 {
       font-family: 'Playfair Display', serif;
       font-size: 1.1rem;
       font-weight: 600;
       color: var(--fg);
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .panel-body { padding: 1.25rem; display: flex; flex-direction: column; gap: 1.2rem; }
@@ -823,7 +862,7 @@
       overflow: visible;
       pointer-events: none;
     }
-    .connector-line { stroke: var(--line); stroke-width: 2; fill: none; }
+    .connector-line { stroke: var(--line); stroke-width: 2; fill: none; transition: opacity 0.2s; }
     .partner-line { stroke: var(--accent2); stroke-width: 2; stroke-dasharray: 4 4; fill: none; }
 
     #empty-state {
@@ -865,8 +904,9 @@
     <div class="header-actions">
       <button class="btn-cloud" id="btn-save-cloud" title="Save all changes to Firebase cloud" hidden>&#9729; Save All</button>
       <button class="btn-ghost" id="btn-expand-all" title="Show all hidden children branches">&#9662; Show All Children</button>
+      <button class="btn-ghost active" id="btn-clear-focus" title="Clear lineage highlight" hidden>&#128065; Clear Focus</button>
       <button class="btn-ghost" id="btn-snap-grid" title="Toggle Snap-to-Grid alignment" hidden>&#8862; Snap Grid: ON</button>
-      <button class="btn-ghost" id="btn-move-branch" title="Move entire branch of descendants when dragging a parent" hidden>&#9095; Move Branch: OFF</button>
+      <button class="btn-ghost" id="btn-move-branch" title="Move entire branch of descendants when dragging any person" hidden>&#9095; Move Branch: OFF</button>
       <button class="btn-ghost" id="btn-auto-arrange" title="Automatically center every child directly under their parents" hidden>&#9783; Auto-Arrange</button>
       <button class="btn-ghost" id="btn-export" title="Download safety backup (.json)">&#8595; Export</button>
       <button class="btn-ghost" id="btn-import" title="Restore from backup file (.json)" hidden>&#8593; Import</button>
@@ -889,7 +929,7 @@
     </div>
   </div>
 
-  <div id="drag-hint-pill" hidden>Tip: Click any Husband/Wife to open &amp; organize their children • Click "▾ Children" badge on tree to fold/unfold</div>
+  <div id="drag-hint-pill" hidden>Tip: Drag the ✥ icon on any father/parent to move all wives &amp; children together</div>
 
   <div id="zoom-controls">
     <button class="btn-icon" id="btn-zoom-out" title="Zoom out">&#8722;</button>
@@ -901,6 +941,7 @@
 <div id="panel" role="dialog" aria-label="Person details">
   <div class="panel-header">
     <h2 id="panel-title">Details</h2>
+    <button type="button" class="btn-ghost" id="btn-focus-lineage" title="Highlight this person's direct ancestors & descendants" style="padding:0.3rem 0.55rem;font-size:0.75rem;">&#128065; Lineage</button>
     <button class="btn-icon" id="btn-panel-close" aria-label="Close">&#10005;</button>
   </div>
   <div class="panel-body">
@@ -1012,12 +1053,13 @@
       </div>
     </div>
 
-    <!-- Organized Children Section (opens automatically when clicking Husband or Wife) -->
+    <!-- Organized Children Section -->
     <div class="rel-section" id="children-section">
       <div class="rel-section-header">
         <h3 id="children-section-title">Children</h3>
-        <div style="display:flex;gap:0.35rem;align-items:center;">
-          <button type="button" class="btn-ghost" id="btn-toggle-branch-vis" style="padding:0.25rem 0.5rem;font-size:0.72rem;" hidden>Hide on Tree</button>
+        <div style="display:flex;gap:0.3rem;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="btn-ghost editor-only" id="btn-sort-children-age" title="Sort children oldest to youngest by birth year" style="padding:0.25rem 0.45rem;font-size:0.72rem;" hidden>Sort by Age</button>
+          <button type="button" class="btn-ghost" id="btn-toggle-branch-vis" style="padding:0.25rem 0.45rem;font-size:0.72rem;" hidden>Hide on Tree</button>
           <button type="button" class="btn-primary editor-only" id="btn-quick-new-child" style="padding:0.25rem 0.55rem;font-size:0.75rem;">+ New Child</button>
         </div>
       </div>
@@ -1179,6 +1221,7 @@
   const btnAdd = document.getElementById('btn-add');
   const btnSaveCloud = document.getElementById('btn-save-cloud');
   const btnExpandAll = document.getElementById('btn-expand-all');
+  const btnClearFocus = document.getElementById('btn-clear-focus');
   const btnSnapGrid = document.getElementById('btn-snap-grid');
   const btnMoveBranch = document.getElementById('btn-move-branch');
   const btnAutoArrange = document.getElementById('btn-auto-arrange');
@@ -1199,12 +1242,13 @@
   let newModalRole = 'boy';
   let snapToGrid = true;
   let moveBranchMode = false;
+  let focusedLineageRootId = null;
 
   /* ── State ── */
   let people = [];
   let nextId = 1;
   let selectedId = null;
-  let collapsedParentIds = new Set(); // tracks parents whose children branch is folded on the canvas
+  let collapsedParentIds = new Set();
   let panX = 0, panY = 0, zoom = 1;
   let theme = 'system';
   let lastRenderedLayout = { positions: {}, ox: 0, oy: 0 };
@@ -1272,6 +1316,53 @@
     }
   }
 
+  /* ── Lineage Focus Highlighting ── */
+  function getLineageIds(rootId) {
+    const setIds = new Set([rootId]);
+    const root = people.find(x => x.id === rootId);
+    if (!root) return setIds;
+
+    // Ancestors (upwards)
+    const upQueue = [...(root.parents || [])];
+    while (upQueue.length > 0) {
+      const pid = upQueue.shift();
+      if (setIds.has(pid)) continue;
+      const pObj = people.find(x => x.id === pid);
+      if (pObj) {
+        setIds.add(pid);
+        (pObj.parents || []).forEach(gp => upQueue.push(gp));
+      }
+    }
+
+    // Spouses + Descendants (downwards)
+    (root.partners || []).forEach(sp => setIds.add(sp));
+    const downQueue = [...(root.children || [])];
+    while (downQueue.length > 0) {
+      const cid = downQueue.shift();
+      if (setIds.has(cid)) continue;
+      const cObj = people.find(x => x.id === cid);
+      if (cObj) {
+        setIds.add(cid);
+        (cObj.partners || []).forEach(sp => setIds.add(sp));
+        (cObj.children || []).forEach(gc => downQueue.push(gc));
+      }
+    }
+    return setIds;
+  }
+
+  document.getElementById('btn-focus-lineage').addEventListener('click', () => {
+    if (!selectedId) return;
+    focusedLineageRootId = (focusedLineageRootId === selectedId) ? null : selectedId;
+    btnClearFocus.hidden = !focusedLineageRootId;
+    render();
+  });
+
+  btnClearFocus.addEventListener('click', () => {
+    focusedLineageRootId = null;
+    btnClearFocus.hidden = true;
+    render();
+  });
+
   /* ── Expand All Children Branches ── */
   btnExpandAll.addEventListener('click', () => {
     collapsedParentIds.clear();
@@ -1334,7 +1425,6 @@
     const id = parseInt(item.dataset.id, 10);
     searchResults.hidden = true;
     searchInput.value = '';
-    // Ensure ancestors are expanded if jumping to a hidden child
     uncollapseAncestors(id);
     render();
     focusPerson(id);
@@ -1637,7 +1727,7 @@
     }
   }
 
-  /* ── Collect all descendants + spouses for Move Branch Mode ── */
+  /* ── Collect all wives, children & descendants for Father Branch Drag Handle ── */
   function getBranchMemberIds(rootPersonId) {
     const ids = new Set();
     const queue = [rootPersonId];
@@ -1670,8 +1760,6 @@
     if (collapsedParentIds.size === 0) return people;
 
     const hiddenIds = new Set();
-
-    // Hide any person whose parent(s) are collapsed (unless they also have an uncollapsed non-partner parent)
     let changed = true;
     while (changed) {
       changed = false;
@@ -1680,18 +1768,11 @@
         const pParents = (p.parents || []).filter(pid => people.some(x => x.id === pid));
         if (pParents.length === 0) return;
 
-        // If ALL of a child's parents are either collapsed or themselves hidden, hide the child
         const allParentsCollapsedOrHidden = pParents.every(pid => collapsedParentIds.has(pid) || hiddenIds.has(pid));
-        // Also if any specific mother/parent is collapsed (e.g., Wife 2 collapsed while Husband stays visible)
-        const specificParentCollapsed = pParents.some(pid => {
-          const parentObj = people.find(x => x.id === pid);
-          if (!parentObj) return false;
-          return collapsedParentIds.has(pid);
-        });
+        const specificParentCollapsed = pParents.some(pid => collapsedParentIds.has(pid));
 
         if (allParentsCollapsedOrHidden || specificParentCollapsed) {
           hiddenIds.add(p.id);
-          // Also hide spouses of hidden children who don't have their own visible parents
           (p.partners || []).forEach(spId => {
             const sp = people.find(x => x.id === spId);
             if (sp && (!sp.parents || sp.parents.length === 0)) {
@@ -1730,7 +1811,7 @@
   try { const t = localStorage.getItem('ftree_theme'); if (t) theme = t; } catch(e) {}
   applyTheme();
 
-  /* ── Recursive Subtree Layout Engine ── */
+  /* ── Recursive Subtree Layout Engine (Supports Cousin Marriages & Multi-Wife Families) ── */
   function computeLayout(visiblePeople) {
     const gens = {};
     visiblePeople.forEach(p => {
@@ -1774,6 +1855,7 @@
 
         cluster.sort(baseCompare);
 
+        // If 1 hub has 2 partners, place Hub in middle: [Wife 1, Hub, Wife 2]
         if (cluster.length === 3) {
           const hub = cluster.find(c => (c.partners || []).filter(pid => cluster.some(x => x.id === pid)).length === 2);
           if (hub) {
@@ -1788,6 +1870,7 @@
         }
       });
 
+      // Group brothers & sisters by exact parent set
       const parentSetMap = new Map();
       members.forEach(m => {
         if (!m.parents || m.parents.length === 0) return;
@@ -1800,34 +1883,58 @@
       });
     });
 
+    // Assign each child cluster to ONE canonical primary parent cluster so cousin marriages never duplicate nodes
+    const claimedChildClusterKeys = new Set();
+    const canonicalChildClustersMap = new Map(); // parentClusterFirstId -> Array<childCluster>
+
+    Object.keys(gens).sort((a, b) => Number(a) - Number(b)).forEach(g => {
+      const seenInGen = new Set();
+      gens[g].forEach(m => {
+        const cluster = memberClusterMap.get(m.id) || [m];
+        const pKey = cluster[0].id;
+        if (seenInGen.has(pKey)) return;
+        seenInGen.add(pKey);
+
+        const clusterIds = new Set(cluster.map(c => c.id));
+        const directChildren = visiblePeople.filter(p =>
+          p.gen === cluster[0].gen + 1 &&
+          (p.parents || []).some(pid => clusterIds.has(pid))
+        );
+
+        directChildren.sort((a, b) => {
+          const hubId = cluster.find(h => (h.partners || []).length > 1)?.id;
+          const aMotherIdx = cluster.findIndex(c => c.id !== hubId && (a.parents || []).includes(c.id));
+          const bMotherIdx = cluster.findIndex(c => c.id !== hubId && (b.parents || []).includes(c.id));
+          const aSide = aMotherIdx !== -1 ? aMotherIdx : 0;
+          const bSide = bMotherIdx !== -1 ? bMotherIdx : 0;
+          if (aSide !== bSide) return aSide - bSide;
+          return baseCompare(a, b);
+        });
+
+        const childClusters = [];
+        directChildren.forEach(ch => {
+          const cCluster = memberClusterMap.get(ch.id) || [ch];
+          const cKey = cCluster[0].id;
+          if (!claimedChildClusterKeys.has(cKey)) {
+            claimedChildClusterKeys.add(cKey);
+            // If this is a cousin marriage (both spouses have parents in the tree), place the husband on left & wife on right
+            if (cCluster.length === 2 && (cCluster[0].parents || []).length > 0 && (cCluster[1].parents || []).length > 0) {
+              const husbandFirst = cCluster.find(x => x.role === 'husband' || x.role === 'boy');
+              const wifeSecond = cCluster.find(x => x.role === 'wife' || x.role === 'girl');
+              if (husbandFirst && wifeSecond && husbandFirst.id !== wifeSecond.id) {
+                cCluster.splice(0, 2, husbandFirst, wifeSecond);
+              }
+            }
+            childClusters.push(cCluster);
+          }
+        });
+
+        canonicalChildClustersMap.set(pKey, childClusters);
+      });
+    });
+
     function getChildClusters(cluster) {
-      const clusterIds = new Set(cluster.map(c => c.id));
-      const directChildren = visiblePeople.filter(p =>
-        p.gen === cluster[0].gen + 1 &&
-        (p.parents || []).some(pid => clusterIds.has(pid))
-      );
-
-      directChildren.sort((a, b) => {
-        const hubId = cluster.find(h => (h.partners || []).length > 1)?.id;
-        const aMotherIdx = cluster.findIndex(c => c.id !== hubId && (a.parents || []).includes(c.id));
-        const bMotherIdx = cluster.findIndex(c => c.id !== hubId && (b.parents || []).includes(c.id));
-        const aSide = aMotherIdx !== -1 ? aMotherIdx : 0;
-        const bSide = bMotherIdx !== -1 ? bMotherIdx : 0;
-        if (aSide !== bSide) return aSide - bSide;
-        return baseCompare(a, b);
-      });
-
-      const seenChildClusters = new Set();
-      const childClusters = [];
-      directChildren.forEach(ch => {
-        const cCluster = memberClusterMap.get(ch.id) || [ch];
-        const key = cCluster[0].id;
-        if (!seenChildClusters.has(key)) {
-          seenChildClusters.add(key);
-          childClusters.push(cCluster);
-        }
-      });
-      return childClusters;
+      return canonicalChildClustersMap.get(cluster[0].id) || [];
     }
 
     const subtreeWidths = new Map();
@@ -1939,6 +2046,7 @@
     emptyState.classList.toggle('hidden', people.length > 0);
 
     btnExpandAll.hidden = collapsedParentIds.size === 0;
+    btnClearFocus.hidden = !focusedLineageRootId;
 
     const genCount = new Set(people.map(p => p.gen)).size;
     statsBadge.textContent = people.length + (people.length === 1 ? ' person' : ' people') + (genCount > 0 ? ' • ' + genCount + ' gen' : '');
@@ -1947,6 +2055,8 @@
 
     const visiblePeople = getVisiblePeople();
     const { positions: pos, partnerClusters, siblingGroups } = computeLayout(visiblePeople);
+    const lineageSet = focusedLineageRootId ? getLineageIds(focusedLineageRootId) : null;
+
     const xs = Object.values(pos).map(p => p.x);
     const ys = Object.values(pos).map(p => p.y);
     const minX = Math.min(...xs) - NODE_W * 3;
@@ -2057,6 +2167,7 @@
 
       const cx = cp.x + ox + NODE_W / 2;
       const cy = cp.y + oy;
+      const isDimmedLine = lineageSet && !lineageSet.has(child.id);
 
       if (validParents.length === 2 && (validParents[0].partners || []).includes(validParents[1].id)) {
         const p1 = pos[validParents[0].id];
@@ -2069,6 +2180,7 @@
         const my = (startY + cy) / 2;
         path.setAttribute('d', 'M' + px + ',' + startY + ' C' + px + ',' + my + ' ' + cx + ',' + my + ' ' + cx + ',' + cy);
         path.setAttribute('class', 'connector-line');
+        if (isDimmedLine) path.style.opacity = '0.18';
         const branchColor = validParents[1].color || validParents[0].color;
         if (branchColor) path.style.stroke = branchColor;
         svg.appendChild(path);
@@ -2086,18 +2198,23 @@
           const my = (startY + cy) / 2;
           path.setAttribute('d', 'M' + px + ',' + startY + ' C' + px + ',' + my + ' ' + cx + ',' + my + ' ' + cx + ',' + cy);
           path.setAttribute('class', 'connector-line');
+          if (isDimmedLine) path.style.opacity = '0.18';
           if (p.color) path.style.stroke = p.color;
           svg.appendChild(path);
         });
       }
     });
 
-    // 4. Person nodes with Role Badge, Children Fold/Unfold Pill & 2D Drag-and-Drop
+    // 4. Person nodes with Role Badge, Father Branch Drag Handle (✥), Children Toggle & 2D Drag
     visiblePeople.forEach(p => {
       const pp = pos[p.id];
       if (!pp) return;
       const node = document.createElement('div');
-      node.className = 'person-node' + (p.id === selectedId ? ' selected' : '') + (isEditor ? ' editable' : '');
+      const isDimmed = lineageSet && !lineageSet.has(p.id);
+      node.className = 'person-node' +
+        (p.id === selectedId ? ' selected' : '') +
+        (isEditor ? ' editable' : '') +
+        (isDimmed ? ' dimmed' : '');
       node.style.left = (pp.x + ox) + 'px';
       node.style.top = (pp.y + oy) + 'px';
       node.dataset.id = p.id;
@@ -2140,8 +2257,74 @@
 
       photoWrap.appendChild(photoDiv);
 
-      // Interactive Children Fold/Unfold Pill on any Husband/Wife/Parent with children
       const childCount = (p.children || []).filter(cid => people.some(x => x.id === cid)).length;
+      const hasPartners = (p.partners || []).some(pid => people.some(x => x.id === pid));
+
+      // Dedicated Whole-Branch Drag Icon (✥) on any Father / Husband / Parent with wives or children
+      if (isEditor && (childCount > 0 || hasPartners)) {
+        const branchDragBtn = document.createElement('button');
+        branchDragBtn.type = 'button';
+        branchDragBtn.className = 'node-branch-drag-btn';
+        branchDragBtn.textContent = '✥';
+        branchDragBtn.title = 'Drag to move ' + fullName(p) + ', all wives & children together';
+        branchDragBtn.addEventListener('pointerdown', e => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          e.stopPropagation();
+
+          const targetIds = getBranchMemberIds(p.id);
+          const origPositions = new Map();
+          targetIds.forEach(tid => {
+            const tPos = pos[tid];
+            if (tPos) origPositions.set(tid, { x: tPos.x, y: tPos.y });
+          });
+
+          dragState = {
+            personId: p.id,
+            pointerId: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY,
+            origPositions,
+            moved: true,
+            isHandle: true
+          };
+          branchDragBtn.setPointerCapture(e.pointerId);
+        });
+
+        branchDragBtn.addEventListener('pointermove', e => {
+          if (!dragState || dragState.personId !== p.id || dragState.pointerId !== e.pointerId) return;
+          const dx = (e.clientX - dragState.startX) / zoom;
+          const dy = (e.clientY - dragState.startY) / zoom;
+
+          dragState.origPositions.forEach((orig, tid) => {
+            const targetPerson = people.find(x => x.id === tid);
+            if (!targetPerson) return;
+            let nextX = orig.x + dx;
+            let nextY = orig.y + dy;
+            if (snapToGrid) {
+              nextX = Math.round(nextX / GRID_STEP) * GRID_STEP;
+              nextY = Math.round(nextY / GRID_STEP) * GRID_STEP;
+            }
+            targetPerson.customX = nextX;
+            targetPerson.customY = nextY;
+          });
+          render();
+        });
+
+        branchDragBtn.addEventListener('pointerup', e => {
+          if (!dragState || dragState.personId !== p.id || dragState.pointerId !== e.pointerId) return;
+          dragState = null;
+          save();
+          render();
+        });
+
+        branchDragBtn.addEventListener('pointercancel', () => {
+          dragState = null;
+        });
+
+        photoWrap.appendChild(branchDragBtn);
+      }
+
+      // Interactive Children Fold/Unfold Pill
       if (childCount > 0) {
         const isCollapsed = collapsedParentIds.has(p.id);
         const toggleBtn = document.createElement('button');
@@ -2203,7 +2386,7 @@
       });
 
       node.addEventListener('pointermove', e => {
-        if (!dragState || dragState.personId !== p.id || dragState.pointerId !== e.pointerId) return;
+        if (!dragState || dragState.personId !== p.id || dragState.pointerId !== e.pointerId || dragState.isHandle) return;
         const dx = (e.clientX - dragState.startX) / zoom;
         const dy = (e.clientY - dragState.startY) / zoom;
 
@@ -2229,7 +2412,7 @@
       });
 
       node.addEventListener('pointerup', e => {
-        if (!dragState || dragState.personId !== p.id || dragState.pointerId !== e.pointerId) return;
+        if (!dragState || dragState.personId !== p.id || dragState.pointerId !== e.pointerId || dragState.isHandle) return;
         const wasDragged = dragState.moved;
         dragState = null;
         if (wasDragged) {
@@ -2356,6 +2539,33 @@
     refreshPanelData(selectedId);
   });
 
+  /* ── Sort Children by Birth Year (Oldest -> Youngest) ── */
+  const btnSortChildrenAge = document.getElementById('btn-sort-children-age');
+  btnSortChildrenAge.addEventListener('click', () => {
+    if (!isEditor || !selectedId) return;
+    const p = people.find(x => x.id === selectedId);
+    if (!p) return;
+
+    const childObjs = (p.children || [])
+      .map(cid => people.find(x => x.id === cid))
+      .filter(Boolean)
+      .sort((a, b) => {
+        const ay = parseInt(a.birth, 10) || 9999;
+        const by = parseInt(b.birth, 10) || 9999;
+        if (ay !== by) return ay - by;
+        return a.id - b.id;
+      });
+
+    childObjs.forEach((c, idx) => {
+      c.order = idx + 1;
+      c.customX = null;
+    });
+
+    save();
+    render();
+    refreshPanelData(selectedId);
+  });
+
   function refreshPanelData(id) {
     const p = people.find(x => x.id === id);
     if (!p) return;
@@ -2391,7 +2601,7 @@
     renderRelTags('partners', p.partners || [], id);
   }
 
-  /* ── Organized Children List (ordered #1 -> last, with ↑ / ↓ reorder & click-to-jump) ── */
+  /* ── Organized Children List ── */
   function renderChildrenOrganizer(parentPerson) {
     const container = document.getElementById('children-organizer-list');
     const titleEl = document.getElementById('children-section-title');
@@ -2411,10 +2621,12 @@
 
     if (childObjs.length > 0) {
       btnToggleBranchVis.hidden = false;
+      btnSortChildrenAge.hidden = !(isEditor && childObjs.length > 1);
       const isCollapsed = collapsedParentIds.has(parentPerson.id);
       btnToggleBranchVis.textContent = isCollapsed ? '▸ Show on Tree' : '▾ Hide on Tree';
     } else {
       btnToggleBranchVis.hidden = true;
+      btnSortChildrenAge.hidden = true;
     }
 
     if (childObjs.length === 0) {
@@ -2501,7 +2713,6 @@
     const swapIdx = index + delta;
     if (swapIdx < 0 || swapIdx >= sortedChildren.length) return;
 
-    // Normalize sequential orders 1..N first, then swap
     sortedChildren.forEach((c, i) => {
       c.order = i + 1;
       c.customX = null;
@@ -2719,15 +2930,12 @@
       return checkedParents[0].first || '';
     }
     if (checkedParents.length >= 2) {
-      // 1. Prefer the checked parent explicitly tagged as 'husband' or 'boy'
       const maleParent = checkedParents.find(p => p.role === 'husband' || p.role === 'boy');
       if (maleParent) return maleParent.first || '';
 
-      // 2. If one parent has multiple spouses (hub), that parent is the husband/father
       const hub = checkedParents.find(p => (p.partners || []).length > 1);
       if (hub) return hub.first || '';
 
-      // 3. Prefer the bloodline parent who has parents in the tree
       const bloodlineParent = checkedParents.find(p => (p.parents || []).length > 0);
       if (bloodlineParent) return bloodlineParent.first || '';
 
@@ -2835,7 +3043,6 @@
       chosenParentIds = Array.from(document.querySelectorAll('input[name="modal-parent-cb"]:checked'))
         .map(cb => parseInt(cb.value, 10))
         .filter(pid => people.some(x => x.id === pid));
-      // Uncollapse parent branch so the newly added child is immediately visible
       chosenParentIds.forEach(pid => collapsedParentIds.delete(pid));
     }
 

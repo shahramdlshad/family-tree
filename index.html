@@ -1,3 +1,12 @@
+Here is the complete, standalone updated index.html file with both features added:
+ * Family Branch Background Color Control (Branch Background Color):
+   * Inside any person's edit panel (for example, Hussen or Taban Hussen), you now have a dedicated Branch Box Color picker (<input type="color"> + 14 preset swatches + Reset button).
+   * Setting a Branch Box Color tint-fills and borders both the couple's dotted enclosure box (around Husband & Wife) and their children's sibling box directly underneath them (around #1 Sahand & Diana, #2 Solin, #3 Helin, #4 Sihad), making every family branch stand out clearly at a glance.
+ * Deceased / Passed Away Toggle (Deceased / Passed Away):
+   * Added a Deceased (Passed Away) toggle checkbox in both the Edit person panel and New family member modal (and automatically treats anyone with a Death year entered as deceased).
+   * Header Count Updated: The top stats badge now counts living family members (e.g., 114 living • 3 deceased • 4 gen) so deceased relatives are excluded from the active living count.
+   * Visual Indicator: Deceased members display a subtle ✝ / memorial badge and muted border on the canvas so you can tell them apart immediately.
+Replace the entire contents of index.html in your family-tree GitHub repository with the complete code below and click Commit changes:
 <!doctype html>
 <html>
 <head>
@@ -245,22 +254,22 @@
       padding-left: max(16px, env(safe-area-inset-left, 0px));
     }
 
-    /* Outer dotted rectangular boundary around brothers & sisters */
+    /* Outer dotted rectangular boundary around brothers & sisters (supports custom branch background color) */
     .sibling-box {
       position: absolute;
-      border: 2px dotted var(--line);
+      border: 2px dotted var(--branch-color, var(--line));
       border-radius: 20px;
-      background: color-mix(in srgb, var(--line) 8%, transparent);
+      background: color-mix(in srgb, var(--branch-color, var(--line)) var(--branch-tint, 8%), transparent);
       pointer-events: none;
       z-index: 0;
     }
 
-    /* Inner dotted rectangular enclosure around wife & husband */
+    /* Inner dotted rectangular enclosure around wife & husband (supports custom branch background color) */
     .couple-box {
       position: absolute;
-      border: 2px dotted var(--accent2);
+      border: 2px dotted var(--branch-color, var(--accent2));
       border-radius: 14px;
-      background: color-mix(in srgb, var(--accent2) 7%, transparent);
+      background: color-mix(in srgb, var(--branch-color, var(--accent2)) var(--branch-tint, 7%), transparent);
       pointer-events: none;
       z-index: 1;
     }
@@ -281,6 +290,14 @@
 
     .person-node.dimmed {
       opacity: 0.22;
+    }
+
+    .person-node.deceased .node-photo {
+      opacity: 0.72;
+      border-style: dashed;
+    }
+    .person-node.deceased .node-photo img {
+      filter: grayscale(65%);
     }
 
     .person-node.editable {
@@ -369,6 +386,27 @@
     }
     .node-role-badge.male { background: #2b6cb0; }
     .node-role-badge.female { background: #b83280; }
+
+    .node-deceased-badge {
+      position: absolute;
+      bottom: -2px;
+      right: -6px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 4px;
+      border-radius: 10px;
+      background: #4a5568;
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--bg);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.28);
+      z-index: 4;
+      pointer-events: none;
+    }
 
     /* Large, thumb-friendly Whole-Branch Drag Handle Pill for mobile & desktop */
     .node-branch-drag-btn {
@@ -587,9 +625,37 @@
       color: #d53f8c;
     }
 
+    /* Deceased checkbox toggle row */
+    .deceased-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--node-border);
+      cursor: pointer;
+    }
+    .deceased-toggle-row span {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--fg);
+    }
+    .deceased-toggle-row small {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--fg3);
+    }
+    .deceased-toggle-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
     .field { display: flex; flex-direction: column; gap: 0.35rem; }
     .field label { font-size: 0.75rem; font-weight: 600; color: var(--fg2); letter-spacing: 0.04em; text-transform: uppercase; }
-    .field input, .field textarea, .field select {
+    .field input[type="text"], .field input[type="number"], .field textarea, .field select {
       font-family: inherit;
       font-size: 0.875rem;
       color: var(--fg);
@@ -878,7 +944,7 @@
       h1 { font-size: 1rem; }
       #panel { width: 100vw; }
       .field-row { grid-template-columns: 1fr; }
-      #drag-hint-pill, .stats-badge { display: none; }
+      #drag-hint-pill { display: none; }
       #search-input { width: 115px; }
     }
 
@@ -892,7 +958,7 @@
     <div class="header-left">
       <h1>Family Tree</h1>
       <span id="sync-status" class="sync-badge">Connecting...</span>
-      <span id="stats-badge" class="stats-badge">0 people</span>
+      <span id="stats-badge" class="stats-badge" title="Living family members (excluding deceased)">0 living</span>
       <div class="search-wrap">
         <input id="search-input" type="search" placeholder="🔍 Find person..." autocomplete="off">
         <div id="search-results" hidden></div>
@@ -926,7 +992,7 @@
     </div>
   </div>
 
-  <div id="drag-hint-pill" hidden>Tip: Drag the "✥ Move" pill under any parent to move all wives &amp; children together</div>
+  <div id="drag-hint-pill" hidden>Tip: Click any parent to set Branch Box Color • Deceased members are excluded from living count</div>
 
   <div id="zoom-controls">
     <button class="btn-icon" id="btn-zoom-out" title="Zoom out">&#8722;</button>
@@ -969,12 +1035,48 @@
       </div>
     </div>
 
-    <!-- Node Color Picker -->
+    <!-- Deceased / Passed Away Toggle (Excludes from living count) -->
+    <label class="deceased-toggle-row" for="edit-deceased">
+      <div>
+        <span>Deceased (Passed Away)</span>
+        <small>Excludes from active living count</small>
+      </div>
+      <input id="edit-deceased" type="checkbox">
+    </label>
+
+    <!-- Family Branch Box Background Color Picker -->
+    <div class="field editor-only" id="branch-color-field-wrap">
+      <div class="color-picker-header">
+        <label for="edit-branch-color">Branch Box Color</label>
+        <div class="color-picker-controls">
+          <input id="edit-branch-color" type="color" value="#c9a97a" title="Pick family branch background color">
+          <button type="button" class="btn-ghost" id="btn-reset-branch-color" style="padding:0.2rem 0.5rem;font-size:0.75rem;">Reset</button>
+        </div>
+      </div>
+      <div class="swatch-grid" id="edit-branch-swatches">
+        <button type="button" class="swatch-btn" data-color="#c9a97a" style="background:#c9a97a" title="Sand Gold"></button>
+        <button type="button" class="swatch-btn" data-color="#e53e3e" style="background:#e53e3e" title="Crimson"></button>
+        <button type="button" class="swatch-btn" data-color="#dd6b20" style="background:#dd6b20" title="Amber"></button>
+        <button type="button" class="swatch-btn" data-color="#d69e2e" style="background:#d69e2e" title="Yellow Gold"></button>
+        <button type="button" class="swatch-btn" data-color="#38a169" style="background:#38a169" title="Emerald"></button>
+        <button type="button" class="swatch-btn" data-color="#2f855a" style="background:#2f855a" title="Forest"></button>
+        <button type="button" class="swatch-btn" data-color="#319795" style="background:#319795" title="Teal"></button>
+        <button type="button" class="swatch-btn" data-color="#3182ce" style="background:#3182ce" title="Sky Blue"></button>
+        <button type="button" class="swatch-btn" data-color="#2b6cb0" style="background:#2b6cb0" title="Royal Blue"></button>
+        <button type="button" class="swatch-btn" data-color="#5a67d8" style="background:#5a67d8" title="Indigo"></button>
+        <button type="button" class="swatch-btn" data-color="#805ad5" style="background:#805ad5" title="Purple"></button>
+        <button type="button" class="swatch-btn" data-color="#b83280" style="background:#b83280" title="Magenta"></button>
+        <button type="button" class="swatch-btn" data-color="#ed64a6" style="background:#ed64a6" title="Rose"></button>
+        <button type="button" class="swatch-btn" data-color="#718096" style="background:#718096" title="Slate"></button>
+      </div>
+    </div>
+
+    <!-- Node Ring & Line Color Picker -->
     <div class="field editor-only" id="color-field-wrap">
       <div class="color-picker-header">
-        <label for="edit-color">Node Color</label>
+        <label for="edit-color">Node Ring &amp; Line Color</label>
         <div class="color-picker-controls">
-          <input id="edit-color" type="color" value="#7c5c3a" title="Pick any custom color">
+          <input id="edit-color" type="color" value="#7c5c3a" title="Pick person ring & branch line color">
           <button type="button" class="btn-ghost" id="btn-reset-color" style="padding:0.2rem 0.5rem;font-size:0.75rem;">Reset</button>
         </div>
       </div>
@@ -1134,9 +1236,18 @@
           <option value="4">Grandchildren (Gen 4)</option>
         </select>
       </div>
+
+      <label class="deceased-toggle-row" for="new-deceased">
+        <div>
+          <span>Deceased (Passed Away)</span>
+          <small>Excludes from active living count</small>
+        </div>
+        <input id="new-deceased" type="checkbox">
+      </label>
+
       <div class="field">
         <div class="color-picker-header">
-          <label for="new-color">Node Color</label>
+          <label for="new-color">Node Ring Color</label>
           <input id="new-color" type="color" value="#7c5c3a" title="Pick any custom color">
         </div>
         <div class="swatch-grid" id="new-swatches">
@@ -1249,7 +1360,7 @@
   let panX = 0, panY = 0, zoom = 1;
   let theme = 'system';
   let lastRenderedLayout = { positions: {}, ox: 0, oy: 0 };
-  let nodeElementMap = new Map(); // personId -> DOM element for smooth 60fps mobile dragging
+  let nodeElementMap = new Map();
 
   const NODE_W = 116, NODE_H = 148, NODE_GAP_X = 50, NODE_GAP_Y = 74;
   const GRID_STEP = 40;
@@ -1283,6 +1394,11 @@
   window.addEventListener('blur', resetTouchTracking);
   document.addEventListener('visibilitychange', () => { if (document.hidden) resetTouchTracking(); });
 
+  /* ── Helper: Check if a person is deceased (marked deceased OR has a death year) ── */
+  function isPersonDeceased(p) {
+    return Boolean(p && (p.deceased === true || (p.death && String(p.death).trim() !== '')));
+  }
+
   /* ── Auth State Listener ── */
   onAuthStateChanged(auth, (user) => {
     isEditor = !!user;
@@ -1313,6 +1429,7 @@
     ['edit-first', 'edit-last', 'edit-birth', 'edit-death', 'edit-gen', 'edit-order', 'edit-notes'].forEach(id => {
       document.getElementById(id).disabled = !isEditor;
     });
+    document.getElementById('edit-deceased').disabled = !isEditor;
 
     document.querySelectorAll('#edit-role-group .role-pill').forEach(btn => {
       btn.disabled = !isEditor;
@@ -1424,7 +1541,8 @@
     }
     searchResults.innerHTML = matches.slice(0, 12).map(p => {
       const rInfo = p.role && ROLE_META[p.role] ? ROLE_META[p.role].label : (GEN_LABELS[p.gen] || ('Gen ' + p.gen));
-      return '<div class="search-item" data-id="' + p.id + '"><span>' + fullName(p) + '</span><span class="meta">' + rInfo + '</span></div>';
+      const deadTag = isPersonDeceased(p) ? ' ✝' : '';
+      return '<div class="search-item" data-id="' + p.id + '"><span>' + fullName(p) + deadTag + '</span><span class="meta">' + rInfo + '</span></div>';
     }).join('');
     searchResults.hidden = false;
   });
@@ -1588,7 +1706,9 @@
     return (list || []).filter(Boolean).map(p => ({
       ...p,
       role: p.role || null,
+      deceased: Boolean(p.deceased || (p.death && String(p.death).trim() !== '')),
       color: p.color || null,
+      branchColor: p.branchColor || null,
       photo: p.photo || null,
       customX: (p.customX !== undefined && p.customX !== null && !isNaN(Number(p.customX))) ? Number(p.customX) : null,
       customY: (p.customY !== undefined && p.customY !== null && !isNaN(Number(p.customY))) ? Number(p.customY) : null,
@@ -1645,6 +1765,7 @@
         p.last = document.getElementById('edit-last').value.trim();
         p.birth = document.getElementById('edit-birth').value.trim();
         p.death = document.getElementById('edit-death').value.trim();
+        p.deceased = document.getElementById('edit-deceased').checked || p.death !== '';
         p.gen = parseInt(document.getElementById('edit-gen').value);
         const ordVal = document.getElementById('edit-order').value.trim();
         p.order = ordVal !== '' ? parseInt(ordVal, 10) : null;
@@ -1763,6 +1884,31 @@
       });
     }
     return ids;
+  }
+
+  /* ── Resolve Branch Box Color for a couple or sibling group ── */
+  function resolveCoupleBranchColor(memberIds) {
+    for (const id of memberIds) {
+      const m = people.find(x => x.id === id);
+      if (m && m.branchColor) return m.branchColor;
+    }
+    return null;
+  }
+
+  function resolveSiblingBranchColor(sibIds) {
+    // Check if any sibling in the group has a custom branchColor, or inherit from their parents' branchColor
+    for (const id of sibIds) {
+      const s = people.find(x => x.id === id);
+      if (s && s.branchColor) return s.branchColor;
+    }
+    const firstSib = people.find(x => x.id === sibIds[0]);
+    if (firstSib && firstSib.parents) {
+      for (const pid of firstSib.parents) {
+        const parentObj = people.find(x => x.id === pid);
+        if (parentObj && parentObj.branchColor) return parentObj.branchColor;
+      }
+    }
+    return null;
   }
 
   /* ── Determine which people are currently visible (respecting collapsed branches) ── */
@@ -2045,7 +2191,7 @@
     return { positions, partnerClusters, siblingGroups };
   }
 
-  /* ── Fast Lightweight Drag Preview (Moves DOM nodes via rAF without rebuilding DOM/SVG every frame) ── */
+  /* ── Fast Lightweight Drag Preview ── */
   function scheduleDragVisualUpdate() {
     if (dragRafId) return;
     dragRafId = requestAnimationFrame(() => {
@@ -2075,8 +2221,14 @@
     btnExpandAll.hidden = collapsedParentIds.size === 0;
     btnClearFocus.hidden = !focusedLineageRootId;
 
+    // Count living people separately from deceased
+    const deceasedCount = people.filter(isPersonDeceased).length;
+    const livingCount = people.length - deceasedCount;
     const genCount = new Set(people.map(p => p.gen)).size;
-    statsBadge.textContent = people.length + (people.length === 1 ? ' person' : ' people') + (genCount > 0 ? ' • ' + genCount + ' gen' : '');
+    let statsText = livingCount + ' living';
+    if (deceasedCount > 0) statsText += ' • ' + deceasedCount + ' deceased';
+    if (genCount > 0) statsText += ' • ' + genCount + ' gen';
+    statsBadge.textContent = statsText;
 
     if (people.length === 0) return;
 
@@ -2115,7 +2267,7 @@
       canvas.appendChild(lbl);
     });
 
-    // 1. Outer dotted rectangular boundary around brothers & sisters
+    // 1. Outer dotted rectangular boundary around brothers & sisters (with custom branch background color)
     siblingGroups.forEach(sibIds => {
       const coords = sibIds.map(id => pos[id]).filter(Boolean);
       if (coords.length < 2) return;
@@ -2131,10 +2283,16 @@
       sBox.style.top = topY + 'px';
       sBox.style.width = (rightX - leftX) + 'px';
       sBox.style.height = (bottomY - topY) + 'px';
+
+      const bColor = resolveSiblingBranchColor(sibIds);
+      if (bColor) {
+        sBox.style.setProperty('--branch-color', bColor);
+        sBox.style.setProperty('--branch-tint', '16%');
+      }
       canvas.appendChild(sBox);
     });
 
-    // 2. Inner dotted rectangular enclosure around partners
+    // 2. Inner dotted rectangular enclosure around partners (with custom branch background color)
     partnerClusters.forEach(clusterIds => {
       const clusterCoords = clusterIds.map(id => ({ id, pos: pos[id] })).filter(x => x.pos);
       if (clusterCoords.length < 2) return;
@@ -2152,6 +2310,12 @@
       box.style.top = topY + 'px';
       box.style.width = (rightX - leftX) + 'px';
       box.style.height = (bottomY - topY) + 'px';
+
+      const cColor = resolveCoupleBranchColor(clusterIds);
+      if (cColor) {
+        box.style.setProperty('--branch-color', cColor);
+        box.style.setProperty('--branch-tint', '16%');
+      }
       canvas.appendChild(box);
 
       for (let i = 0; i < clusterCoords.length - 1; i++) {
@@ -2167,6 +2331,7 @@
         line.setAttribute('x1', x1); line.setAttribute('y1', y1);
         line.setAttribute('x2', x2); line.setAttribute('y2', y2);
         line.setAttribute('class', 'partner-line');
+        if (cColor) line.style.stroke = cColor;
         svg.appendChild(line);
 
         const hx = (x1 + x2) / 2;
@@ -2176,6 +2341,7 @@
         heart.textContent = '♥';
         heart.style.left = (hx - 9) + 'px';
         heart.style.top = (hy - 10) + 'px';
+        if (cColor) heart.style.color = cColor;
         canvas.appendChild(heart);
       }
     });
@@ -2208,7 +2374,7 @@
         path.setAttribute('d', 'M' + px + ',' + startY + ' C' + px + ',' + my + ' ' + cx + ',' + my + ' ' + cx + ',' + cy);
         path.setAttribute('class', 'connector-line');
         if (isDimmedLine) path.style.opacity = '0.18';
-        const branchColor = validParents[1].color || validParents[0].color;
+        const branchColor = validParents[1].branchColor || validParents[0].branchColor || validParents[1].color || validParents[0].color;
         if (branchColor) path.style.stroke = branchColor;
         svg.appendChild(path);
       } else {
@@ -2226,21 +2392,24 @@
           path.setAttribute('d', 'M' + px + ',' + startY + ' C' + px + ',' + my + ' ' + cx + ',' + my + ' ' + cx + ',' + cy);
           path.setAttribute('class', 'connector-line');
           if (isDimmedLine) path.style.opacity = '0.18';
-          if (p.color) path.style.stroke = p.color;
+          const lineCol = p.branchColor || p.color;
+          if (lineCol) path.style.stroke = lineCol;
           svg.appendChild(path);
         });
       }
     });
 
-    // 4. Person nodes with Role Badge, Large Touch-Friendly "✥ Move" Pill, Children Toggle & 2D Drag
+    // 4. Person nodes
     visiblePeople.forEach(p => {
       const pp = pos[p.id];
       if (!pp) return;
+      const isDeceased = isPersonDeceased(p);
       const node = document.createElement('div');
       const isDimmed = lineageSet && !lineageSet.has(p.id);
       node.className = 'person-node' +
         (p.id === selectedId ? ' selected' : '') +
         (isEditor ? ' editable' : '') +
+        (isDeceased ? ' deceased' : '') +
         (isDimmed ? ' dimmed' : '');
       node.style.left = (pp.x + ox) + 'px';
       node.style.top = (pp.y + oy) + 'px';
@@ -2270,6 +2439,14 @@
         photoWrap.appendChild(rBadge);
       }
 
+      if (isDeceased) {
+        const dBadge = document.createElement('div');
+        dBadge.className = 'node-deceased-badge';
+        dBadge.textContent = '✝';
+        dBadge.title = 'Deceased (not counted in living total)';
+        photoWrap.appendChild(dBadge);
+      }
+
       const photoDiv = document.createElement('div');
       photoDiv.className = 'node-photo';
       if (p.photo) {
@@ -2288,7 +2465,6 @@
       const childCount = (p.children || []).filter(cid => people.some(x => x.id === cid)).length;
       const hasPartners = (p.partners || []).some(pid => people.some(x => x.id === pid));
 
-      // Interactive Children Fold/Unfold Pill
       if (childCount > 0) {
         const isCollapsed = collapsedParentIds.has(p.id);
         const toggleBtn = document.createElement('button');
@@ -2319,7 +2495,11 @@
 
       const subParts = [];
       if (p.role && ROLE_META[p.role]) subParts.push(ROLE_META[p.role].label);
-      if (p.birth || p.death) subParts.push((p.birth || '') + (p.death ? '–' + p.death : ''));
+      if (p.birth || p.death) {
+        subParts.push((p.birth || '') + (p.death ? '–' + p.death : (isDeceased ? ' (✝)' : '')));
+      } else if (isDeceased) {
+        subParts.push('Deceased');
+      }
       if (subParts.length > 0) {
         const subDiv = document.createElement('div');
         subDiv.className = 'node-sub';
@@ -2327,7 +2507,6 @@
         node.appendChild(subDiv);
       }
 
-      // Large, thumb-friendly Whole-Branch Drag Pill ("✥ Move") for Father / Husband / Parent
       if (isEditor && (childCount > 0 || hasPartners)) {
         const branchDragBtn = document.createElement('button');
         branchDragBtn.type = 'button';
@@ -2475,7 +2654,7 @@
   function fullName(p) { return [p.first, p.last].filter(Boolean).join(' ') || 'Unnamed'; }
   function initials(p) { return [(p.first || '')[0], (p.last || '')[0]].filter(Boolean).join('').toUpperCase() || '?'; }
 
-  /* ── Role Pill Controls (Edit Panel & New Person Modal) ── */
+  /* ── Role Pill Controls ── */
   function updateRolePills(containerSelector, activeRole) {
     document.querySelectorAll(containerSelector + ' .role-pill').forEach(btn => {
       const r = btn.dataset.role;
@@ -2505,7 +2684,62 @@
     updateRolePills('#new-role-group', newModalRole);
   });
 
-  /* ── Panel & Color Picker Controls ── */
+  /* ── Deceased Checkbox Immediate Sync ── */
+  const editDeceasedInput = document.getElementById('edit-deceased');
+  editDeceasedInput.addEventListener('change', () => {
+    if (!isEditor || !selectedId) return;
+    const p = people.find(x => x.id === selectedId);
+    if (!p) return;
+    p.deceased = editDeceasedInput.checked;
+    save();
+    render();
+  });
+
+  /* ── Branch Box Color Picker Controls ── */
+  const editBranchColorInput = document.getElementById('edit-branch-color');
+
+  function setBranchColorForSelected(hexOrNull) {
+    if (!isEditor || !selectedId) return;
+    const p = people.find(x => x.id === selectedId);
+    if (!p) return;
+    p.branchColor = hexOrNull;
+    // Also mirror onto direct spouse(s) so selecting either Husband or Wife shows and updates the same branch color
+    (p.partners || []).forEach(spId => {
+      const sp = people.find(x => x.id === spId);
+      if (sp) sp.branchColor = hexOrNull;
+    });
+  }
+
+  editBranchColorInput.addEventListener('input', e => {
+    if (!isEditor || !selectedId) return;
+    setBranchColorForSelected(e.target.value);
+    render();
+  });
+
+  editBranchColorInput.addEventListener('change', () => {
+    if (!isEditor || !selectedId) return;
+    save();
+  });
+
+  document.getElementById('edit-branch-swatches').addEventListener('click', e => {
+    const btn = e.target.closest('.swatch-btn');
+    if (!btn || !isEditor || !selectedId) return;
+    const hex = btn.dataset.color;
+    editBranchColorInput.value = hex;
+    setBranchColorForSelected(hex);
+    save();
+    render();
+  });
+
+  document.getElementById('btn-reset-branch-color').addEventListener('click', () => {
+    if (!isEditor || !selectedId) return;
+    editBranchColorInput.value = '#c9a97a';
+    setBranchColorForSelected(null);
+    save();
+    render();
+  });
+
+  /* ── Node Ring Color Picker Controls ── */
   const editColorInput = document.getElementById('edit-color');
   const panelPhotoBtn = document.getElementById('panel-photo-btn');
   const btnRemovePhoto = document.getElementById('btn-remove-photo');
@@ -2610,10 +2844,12 @@
     document.getElementById('edit-last').value = p.last || '';
     document.getElementById('edit-birth').value = p.birth || '';
     document.getElementById('edit-death').value = p.death || '';
+    editDeceasedInput.checked = isPersonDeceased(p);
     document.getElementById('edit-gen').value = String(p.gen);
     document.getElementById('edit-order').value = (p.order !== null && p.order !== undefined) ? String(p.order) : '';
     document.getElementById('edit-notes').value = p.notes || '';
     editColorInput.value = p.color || '#7c5c3a';
+    editBranchColorInput.value = p.branchColor || '#c9a97a';
     applyPanelColorPreview(p.color);
     updateRolePills('#edit-role-group', p.role);
 
@@ -2693,7 +2929,7 @@
 
       const nameSpan = document.createElement('span');
       nameSpan.className = 'child-org-name';
-      nameSpan.textContent = fullName(child);
+      nameSpan.textContent = fullName(child) + (isPersonDeceased(child) ? ' (✝)' : '');
 
       info.appendChild(numBadge);
       info.appendChild(nameSpan);
@@ -2833,6 +3069,7 @@
     if (!p || !other) return;
     if (!p.partners.includes(rid)) p.partners.push(rid);
     if (!other.partners.includes(selectedId)) other.partners.push(selectedId);
+    if (p.branchColor && !other.branchColor) other.branchColor = p.branchColor;
     syncGenerations();
     document.getElementById('edit-gen').value = String(p.gen);
     save(); render(); renderRelTags('partners', p.partners, selectedId);
@@ -2867,6 +3104,8 @@
     p.last = document.getElementById('edit-last').value.trim();
     p.birth = document.getElementById('edit-birth').value.trim();
     p.death = document.getElementById('edit-death').value.trim();
+    p.deceased = editDeceasedInput.checked || p.death !== '';
+    editDeceasedInput.checked = p.deceased;
     const newGen = parseInt(document.getElementById('edit-gen').value);
     if (p.gen !== newGen) {
       p.gen = newGen;
@@ -2987,6 +3226,7 @@
 
     document.getElementById('new-first').value = '';
     document.getElementById('new-birth').value = '';
+    document.getElementById('new-deceased').checked = false;
     document.getElementById('new-color').value = '#7c5c3a';
 
     const titleEl = document.getElementById('modal-title');
@@ -3087,6 +3327,7 @@
     const p = {
       id: newChildId,
       role: newModalRole || null,
+      deceased: document.getElementById('new-deceased').checked,
       first,
       last: document.getElementById('new-last').value.trim(),
       birth: document.getElementById('new-birth').value.trim(),
@@ -3095,6 +3336,7 @@
       customY: null,
       order: ordVal !== '' ? parseInt(ordVal, 10) : null,
       color: pickedColor === '#7c5c3a' ? null : pickedColor,
+      branchColor: null,
       gen: parseInt(document.getElementById('new-gen').value),
       parents: [...chosenParentIds],
       children: [],
@@ -3119,7 +3361,7 @@
     if (people.length === 1) fitToScreen();
   });
 
-  /* ── Unified Canvas Pan & Zoom (rAF throttled + leak-proof touch cleanup for Z Fold / mobile) ── */
+  /* ── Unified Canvas Pan & Zoom ── */
   function applyTransform() {
     canvas.style.transform = 'translate3d(' + panX + 'px,' + panY + 'px,0) scale(' + zoom + ')';
   }
@@ -3136,7 +3378,6 @@
     if (dragState) return;
     if (e.target.closest('.person-node')) return;
 
-    // Prune any stale touch entries if browser reports 0 or 1 active touch
     if (e.pointerType === 'touch' && activeTouches.size > 2) {
       activeTouches.clear();
     }
@@ -3276,3 +3517,4 @@
 
 </body>
 </html>
+
